@@ -52,7 +52,7 @@ async def open_postgres_session(
 ) -> AsyncIterator[Tuple[MultiServerMCPClient, List[BaseTool]]]:
     """Manages a persistent MCP session across application lifespan to avoid process restart overhead."""
     if startup_timeout is None:
-        startup_timeout = float(os.getenv("MCP_STARTUP_TIMEOUT", "30"))
+        startup_timeout = float(os.getenv("MCP_STARTUP_TIMEOUT", "60"))
 
     if client is None:
         print("Creating PostgreSQL MCP client (npx -y mcp-postgres-server)...", flush=True)

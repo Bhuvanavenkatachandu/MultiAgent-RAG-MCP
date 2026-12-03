@@ -76,44 +76,60 @@ async def rebuild_supervisor():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # 0. Configure Hugging Face Hub authentication
+    print("[startup] Step 0/5: Configuring Hugging Face Hub authentication...", flush=True)
     _configure_huggingface_auth()
+    print("[startup] Step 0/5: Hugging Face Hub authentication configured.", flush=True)
 
     # Verify Langfuse connectivity if configured
+    print("[startup] Step 1/5: Checking Langfuse connectivity...", flush=True)
     try:
         langfuse_client = get_client()
         if langfuse_client.auth_check():
-            print("Langfuse client authenticated successfully.")
+            print("[startup] Step 1/5: Langfuse client authenticated successfully.", flush=True)
         else:
-            print("Warning: Langfuse client authentication check returned False.")
+            print("[startup] Step 1/5: Warning: Langfuse client authentication check returned False.", flush=True)
     except Exception as e:
-        print(f"Warning: Langfuse auth check: {e}")
+        print(f"[startup] Step 1/5: Warning: Langfuse auth check failed: {e}", flush=True)
 
     # 1. Initialize LLM (Groq primary with optional Gemini automatic fallback)
+    print("[startup] Step 2/5: Initializing configured LLM...", flush=True)
     llm = get_configured_llm()
     app_state["llm"] = llm
+    print("[startup] Step 2/5: LLM initialized.", flush=True)
 
     # 2. Connect PostgreSQL MCP with a persistent session across the lifespan
-    async with open_postgres_session() as (client, mcp_tools):
-        app_state["mcp_client"] = client
-        app_state["mcp_tools"] = mcp_tools
+    print("[startup] Step 3/5: Opening PostgreSQL MCP session...", flush=True)
+    try:
+        async with open_postgres_session() as (client, mcp_tools):
+            app_state["mcp_client"] = client
+            app_state["mcp_tools"] = mcp_tools
+            print("[startup] Step 3/5: PostgreSQL MCP session ready.", flush=True)
 
-        # 3. Build specialist agents
-        database_tools = build_database_agents(llm, mcp_tools)
-        app_state["database_tools"] = database_tools
+            # 3. Build specialist agents
+            print("[startup] Step 4/5: Building database and RAG specialist agents...", flush=True)
+            database_tools = build_database_agents(llm, mcp_tools)
+            app_state["database_tools"] = database_tools
 
-        rag_tool = build_rag_agent(llm, rebuild=False)
-        app_state["rag_tool"] = rag_tool
+            rag_tool = build_rag_agent(llm, rebuild=False)
+            app_state["rag_tool"] = rag_tool
+            print("[startup] Step 4/5: Specialist agents built.", flush=True)
 
-        # 4. Build supervisor
-        all_agent_tools = database_tools + [rag_tool]
-        supervisor = build_supervisor(llm, all_agent_tools)
-        app_state["supervisor"] = supervisor
+            # 4. Build supervisor
+            print("[startup] Step 5/5: Building supervisor agent...", flush=True)
+            all_agent_tools = database_tools + [rag_tool]
+            supervisor = build_supervisor(llm, all_agent_tools)
+            app_state["supervisor"] = supervisor
+            print("[startup] Step 5/5: Supervisor agent built.", flush=True)
 
-        print("FastAPI Backend initialized with Supervisor & PostgreSQL MCP (persistent session)")
-        try:
-            yield
-        finally:
-            flush_langfuse()
+            print("FastAPI Backend initialized with Supervisor & PostgreSQL MCP (persistent session)", flush=True)
+            try:
+                yield
+            finally:
+                print("[shutdown] Flushing Langfuse and cleaning up...", flush=True)
+                flush_langfuse()
+    except Exception as e:
+        print(f"[startup] FATAL: Application startup failed: {e}", flush=True)
+        raise
 
 
 app = FastAPI(title="PostgreSQL RAG MCP API", lifespan=lifespan)

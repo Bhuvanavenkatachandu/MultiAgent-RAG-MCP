@@ -1,4 +1,5 @@
 
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, List, Tuple
@@ -47,17 +48,58 @@ def create_mcp_client() -> MultiServerMCPClient:
 @asynccontextmanager
 async def open_postgres_session(
     client: MultiServerMCPClient | None = None,
+    startup_timeout: float | None = None,
 ) -> AsyncIterator[Tuple[MultiServerMCPClient, List[BaseTool]]]:
     """Manages a persistent MCP session across application lifespan to avoid process restart overhead."""
+    if startup_timeout is None:
+        startup_timeout = float(os.getenv("MCP_STARTUP_TIMEOUT", "30"))
+
     if client is None:
+        print("Creating PostgreSQL MCP client (npx -y mcp-postgres-server)...", flush=True)
         client = create_mcp_client()
 
-    async with client.session("postgres") as session:
-        tools = await load_mcp_tools(session)
-        print("\nPostgreSQL MCP tools (persistent session):")
-        for tool in tools:
-            print(f"- {tool.name}")
+    print(
+        f"Starting PostgreSQL MCP session and waiting for handshake (timeout={startup_timeout}s)...",
+        flush=True,
+    )
+    session_cm = client.session("postgres")
+    session_entered = False
+    try:
+        async with asyncio.timeout(startup_timeout):
+            session = await session_cm.__aenter__()
+            session_entered = True
+            print("PostgreSQL MCP session handshake complete; loading MCP tools...", flush=True)
+            tools = await load_mcp_tools(session)
+    except TimeoutError as exc:
+        print(
+            f"ERROR: PostgreSQL MCP startup timed out after {startup_timeout}s "
+            "(npx mcp-postgres-server failed to start or complete handshake).",
+            flush=True,
+        )
+        if session_entered:
+            await session_cm.__aexit__(type(exc), exc, exc.__traceback__)
+        raise RuntimeError(
+            f"PostgreSQL MCP startup timed out after {startup_timeout}s"
+        ) from exc
+    except BaseException as exc:
+        print(f"ERROR: PostgreSQL MCP startup failed: {exc}", flush=True)
+        if session_entered:
+            await session_cm.__aexit__(type(exc), exc, exc.__traceback__)
+        raise
+
+    if not tools:
+        await session_cm.__aexit__(None, None, None)
+        raise RuntimeError("No PostgreSQL MCP tools found")
+
+    print("\nPostgreSQL MCP tools (persistent session):", flush=True)
+    for tool in tools:
+        print(f"- {tool.name}", flush=True)
+
+    try:
         yield client, tools
+    finally:
+        print("Closing PostgreSQL MCP session...", flush=True)
+        await session_cm.__aexit__(None, None, None)
 
 
 async def get_postgres_tools():

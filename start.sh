@@ -7,12 +7,12 @@ set -e
 trap 'echo -e "\nStopping servers..."; kill $(jobs -p) 2>/dev/null || true; exit' SIGINT SIGTERM EXIT
 
 echo "=================================================="
-echo " Starting PostgreSQL MCP + RAG (Backend & Frontend)"
+echo " Starting AutonomIQ (Backend & Frontend)"
 echo "=================================================="
 
 # 1. Start Backend in the background
-echo "1. Launching Backend Server on http://localhost:8001..."
-(cd backend && uv run mcp-server) &
+echo "1. Launching AutonomIQ Backend on http://localhost:8001..."
+(cd backend && uv run autonomiq-server) &
 BACKEND_PID=$!
 
 # Wait briefly for backend port

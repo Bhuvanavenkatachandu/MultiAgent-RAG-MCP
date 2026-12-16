@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MultiAgent-RAG-MCP — Project Learning Guide</title>
+<title>AutonomIQ — Project Learning Guide</title>
 <style>
   :root {
     --bg: #0f1117;
@@ -322,7 +322,7 @@
 <aside id="sidebar">
   <div class="sidebar-header">
     <h2>Learning Guide</h2>
-    <p>MultiAgent-RAG-MCP</p>
+    <p>AutonomIQ</p>
   </div>
   <nav>
     <a href="#s1" class="active"><span class="nav-icon">🏗️</span> What I Built</a>
@@ -336,6 +336,7 @@
     <a href="#s9"><span class="nav-icon">🎓</span> What I Learned</a>
     <a href="#s10"><span class="nav-icon">🎤</span> Interview Prep</a>
     <a href="#s11"><span class="nav-icon">🚀</span> Next Steps</a>
+    <a href="#s12"><span class="nav-icon">📈</span> Evaluation &amp; Speed</a>
   </nav>
 </aside>
 
@@ -348,18 +349,18 @@
   <h1>What I Built</h1>
 
   <div class="hero">
-    <h2 style="font-size:20px;margin-bottom:8px;">MultiAgent-RAG-MCP</h2>
+    <h2 style="font-size:20px;margin-bottom:8px;">AutonomIQ</h2>
     <p style="color:var(--muted);margin:0;">A hierarchical multi-agent AI system that lets you chat with a live PostgreSQL database and uploaded documents using plain English. No SQL knowledge required.</p>
     <div class="hero-badges">
       <span class="badge">Python 3.14</span>
       <span class="badge">FastAPI</span>
       <span class="badge">LangGraph</span>
       <span class="badge">MCP</span>
-      <span class="badge">FAISS RAG</span>
+      <span class="badge">Hybrid RAG</span>
       <span class="badge">React 18</span>
       <span class="badge">Recharts</span>
       <span class="badge">PostgreSQL</span>
-      <span class="badge">Groq LLM</span>
+      <span class="badge">LiteLLM</span>
     </div>
   </div>
 
@@ -468,7 +469,7 @@
       <div class="step-num">4</div>
       <div class="step-content">
         <h3>Build the RAG pipeline</h3>
-        <p>Implemented document loading (<code class="inline">loader.py</code>), text chunking (<code class="inline">retriever.py</code>), HuggingFace embeddings (<code class="inline">embeddings.py</code>), and FAISS vector storage (<code class="inline">vectorstore.py</code>).</p>
+        <p>Implemented document loading (<code class="inline">loader.py</code>), text chunking (<code class="inline">retriever.py</code>), FastEmbed embeddings (<code class="inline">embeddings.py</code>), FAISS vector storage (<code class="inline">vectorstore.py</code>), a BM25 index, Reciprocal Rank Fusion, and an optional cross-encoder reranker.</p>
       </div>
     </div>
     <div class="step">
@@ -513,14 +514,14 @@
 <span class="arch-user">│                     USER / BROWSER                   │</span>
 <span class="arch-user">│         http://localhost:5173  (React + Vite)         │</span>
 <span class="arch-user">└──────────────────────────┬──────────────────────────┘</span>
-                           <span class="arch-arrow">│ POST /api/chat (JSON)</span>
+                           <span class="arch-arrow">│ POST /api/chat/stream (SSE)</span>
                            <span class="arch-arrow">▼</span>
 <span class="arch-api">┌─────────────────────────────────────────────────────┐</span>
 <span class="arch-api">│               FastAPI Backend  :8001                 │</span>
 <span class="arch-api">│               server.py                              │</span>
-<span class="arch-api">│  /api/health  /api/documents  /api/upload /api/chat  │</span>
+<span class="arch-api">│ /api/health /documents /upload /chat /chat/stream    │</span>
 <span class="arch-api">└──────────────────────────┬──────────────────────────┘</span>
-                           <span class="arch-arrow">│ ainvoke(messages)</span>
+                           <span class="arch-arrow">│ astream_events(messages)</span>
                            <span class="arch-arrow">▼</span>
 <span class="arch-supervisor">┌─────────────────────────────────────────────────────┐</span>
 <span class="arch-supervisor">│            SUPERVISOR AGENT  (LangGraph)             │</span>
@@ -536,8 +537,8 @@
 <span class="arch-tool">└────┬─────┘ └────┬─────┘ └────┬─────┘ └──────┬───────┘</span>
      <span class="arch-arrow">▼</span>             <span class="arch-arrow">▼</span>              <span class="arch-arrow">▼</span>              <span class="arch-arrow">▼</span>
 <span class="arch-db">MCP Tools via npx mcp-postgres-server</span>        <span class="arch-rag">search_knowledge_base</span>
-<span class="arch-db">list_schemas, list_tables, describe_table, query</span>    <span class="arch-rag">↓ FAISS index</span>
-     <span class="arch-arrow">▼</span>                                            <span class="arch-rag">HuggingFace Embeddings</span>
+<span class="arch-db">list_schemas, list_tables, describe_table, query</span>    <span class="arch-rag">↓ FAISS + BM25 → RRF</span>
+     <span class="arch-arrow">▼</span>                                            <span class="arch-rag">FastEmbed Embeddings</span>
 <span class="arch-db">┌──────────────────────────┐</span>                  <span class="arch-rag">all-MiniLM-L6-v2</span>
 <span class="arch-db">│    PostgreSQL Database   │</span>                  <span class="arch-rag">↓ rag/documents/</span>
 <span class="arch-db">│    (Neon / any PG)       │</span>                  <span class="arch-rag">PDF, TXT, MD, DOCX</span>
@@ -549,15 +550,17 @@
   <div class="card">
     <table>
       <tr><th>Component</th><th>File</th><th>Responsibility</th></tr>
-      <tr><td>App root</td><td><span class="file-link">App.tsx</span></td><td>State management, API calls, layout</td></tr>
-      <tr><td>Sidebar</td><td><span class="file-link">Sidebar.tsx</span></td><td>Document list, upload widget, theme toggle</td></tr>
-      <tr><td>Chat messages</td><td><span class="file-link">ChatMessage.tsx</span></td><td>Renders markdown, tables, charts per message</td></tr>
-      <tr><td>Chat input</td><td><span class="file-link">ChatInput.tsx</span></td><td>Text input + send button</td></tr>
-      <tr><td>File upload</td><td><span class="file-link">FileUpload.tsx</span></td><td>Drag-drop file upload widget</td></tr>
-      <tr><td>Chart renderer</td><td><span class="file-link">DynamicChart.tsx</span></td><td>Recharts Bar/Line/Pie/Area with view switcher</td></tr>
-      <tr><td>Table renderer</td><td><span class="file-link">DataTable.tsx</span></td><td>Styled markdown table rendering</td></tr>
-      <tr><td>API service</td><td><span class="file-link">services/api.ts</span></td><td>Typed fetch wrappers for all endpoints</td></tr>
-      <tr><td>Chart detection</td><td><span class="file-link">utils/chartDetector.ts</span></td><td>Parses markdown tables → chart data + recommendation</td></tr>
+      <tr><td>App root</td><td><span class="file-link">App.tsx</span></td><td>State, SSE streaming, abort and regenerate, layout (sidebar + "sheet")</td></tr>
+      <tr><td>Sidebar</td><td><span class="file-link">Sidebar.tsx</span></td><td>Backend status, new analysis, document list, upload, Paper/Ink theme toggle</td></tr>
+      <tr><td>Chat messages</td><td><span class="file-link">ChatMessage.tsx</span></td><td>Question as heading, answer under a margin rule, markdown, copy and ask-again</td></tr>
+      <tr><td>Report view</td><td><span class="file-link">StructuredReportView.tsx</span></td><td>Lead summary, KPI strip, chart, table, empty-result state</td></tr>
+      <tr><td>Chat input</td><td><span class="file-link">ChatInput.tsx</span></td><td>Auto-growing textarea, Enter to send, Stop while streaming</td></tr>
+      <tr><td>File upload</td><td><span class="file-link">FileUpload.tsx</span></td><td>Accessible drop/choose-file control with status messages</td></tr>
+      <tr><td>Chart renderer</td><td><span class="file-link">DynamicChart.tsx</span></td><td>Recharts Bar/Line/Area/Pie with a type switcher (lazy-loaded)</td></tr>
+      <tr><td>Table renderer</td><td><span class="file-link">DataTable.tsx</span></td><td>Sort, filter, pagination, copy, CSV export, numeric alignment</td></tr>
+      <tr><td>API service</td><td><span class="file-link">services/api.ts</span></td><td>Typed fetch wrappers and the SSE stream reader</td></tr>
+      <tr><td>Report parser</td><td><span class="file-link">utils/reportParser.ts</span></td><td>Parses the markdown report into summary, metrics, table and chart recommendation</td></tr>
+      <tr><td>Rupee formatting</td><td><span class="file-link">utils/numbers.ts</span></td><td>Parses numbers; shows <code class="inline">$</code> amounts as ₹ with Indian digit grouping</td></tr>
     </table>
   </div>
 </section>
@@ -572,7 +575,7 @@
     <p><strong>What it is:</strong> Python is the programming language. <code class="inline">uv</code> is an extremely fast package manager (alternative to pip).</p>
     <p><strong>Why I used it:</strong> Python has the richest AI/ML library ecosystem. uv installs dependencies ~10× faster than pip and manages virtual environments automatically.</p>
     <pre><code><span class="cm"># Run backend without manually activating virtualenv</span>
-uv run mcp-server</code></pre>
+uv run autonomiq-server</code></pre>
   </div>
 
   <div class="card">
@@ -585,7 +588,8 @@ uv run mcp-server</code></pre>
       <tr><td>/api/health</td><td>GET</td><td>Check if backend + MCP are ready</td></tr>
       <tr><td>/api/documents</td><td>GET</td><td>List uploaded documents</td></tr>
       <tr><td>/api/upload</td><td>POST</td><td>Upload a document, rebuild FAISS index</td></tr>
-      <tr><td>/api/chat</td><td>POST</td><td>Send a question, get AI answer</td></tr>
+      <tr><td>/api/chat</td><td>POST</td><td>Send a question, get the full answer as JSON</td></tr>
+      <tr><td>/api/chat/stream</td><td>POST</td><td>Same, streamed over Server-Sent Events (status, token, done) — used by the UI</td></tr>
     </table>
   </div>
 
@@ -613,17 +617,17 @@ uv run mcp-server</code></pre>
   </div>
 
   <div class="card">
-    <h3 style="color:var(--accent);">🤖 Groq LLM</h3>
-    <p><strong>What it is:</strong> Groq is a cloud AI provider offering fast LLM inference.</p>
-    <p><strong>Why I used it:</strong> Groq's API is fast (low latency) and free-tier friendly. The model <code class="inline">openai/gpt-oss-120b</code> handles complex multi-step reasoning for agent routing.</p>
+    <h3 style="color:var(--accent);">🤖 LiteLLM (Groq, OpenRouter, Gemini)</h3>
+    <p><strong>What it is:</strong> LiteLLM is one Python interface over many LLM providers. Its <code class="inline">Router</code> adds retries, per-call timeouts and automatic fallback to a second model.</p>
+    <p><strong>Why I used it:</strong> It replaced my hand-written Groq and Gemini wrappers (<code class="inline">llm.py</code> went from 142 to 111 lines). It is wrapped in <code class="inline">ChatLiteLLMRouter</code> so LangGraph tool calling, streaming and Langfuse still work unchanged.</p>
+    <p><strong>How it is configured:</strong> a Groq model is the primary and a second provider (Gemini, or OpenRouter when <code class="inline">OPENROUTER_API_KEY</code> and <code class="inline">OPENROUTER_FALLBACK_MODEL</code> are set) is the fallback. A smaller "fast" model writes the SQL.</p>
   </div>
 
   <div class="card">
-    <h3 style="color:var(--accent);">🗃️ FAISS + HuggingFace Embeddings (RAG)</h3>
-    <p><strong>What FAISS is:</strong> Facebook's library for fast similarity search over vectors.</p>
-    <p><strong>What embeddings are:</strong> Numbers (vectors) that represent the meaning of text. Similar text has similar numbers, allowing "semantic" search.</p>
-    <p><strong>The model:</strong> <code class="inline">sentence-transformers/all-MiniLM-L6-v2</code> — a small, fast model that runs on CPU. Free, no API key needed.</p>
-    <p><strong>Why local FAISS:</strong> No external service needed. The index is saved to <code class="inline">.faiss_index/</code> on disk and loaded on startup.</p>
+    <h3 style="color:var(--accent);">🗃️ Hybrid retrieval: FAISS + BM25 + rerank</h3>
+    <p><strong>Embeddings:</strong> <code class="inline">all-MiniLM-L6-v2</code> through FastEmbed — small, runs on CPU, no API key.</p>
+    <p><strong>Three strategies in <code class="inline">retriever.py</code>:</strong> <code class="inline">faiss</code> (meaning-based), <code class="inline">hybrid</code> (FAISS + BM25 keyword search merged with Reciprocal Rank Fusion; the default), and <code class="inline">hybrid_rerank</code> (a cross-encoder rescored the top 10; more precise but about 130-210 ms slower). Switch with <code class="inline">RETRIEVAL_MODE</code>.</p>
+    <p><strong>Chunking:</strong> 750 characters with 150 overlap. The index is saved to disk and loaded at startup.</p>
   </div>
 
   <div class="card">
@@ -636,7 +640,17 @@ uv run mcp-server</code></pre>
   <div class="card">
     <h3 style="color:var(--accent);">📊 Recharts + Chart Detection</h3>
     <p><strong>Recharts:</strong> A React chart library supporting Bar, Line, Area, and Pie charts.</p>
-    <p><strong>Chart detection (<code class="inline">chartDetector.ts</code>):</strong> Parses markdown tables from AI responses. If the table has numeric columns, it recommends a chart type (Bar for categories, Pie for distributions, Line for time-series) and renders it automatically.</p>
+    <p><strong>Chart detection (<code class="inline">reportParser.ts</code>):</strong> Parses markdown tables from AI responses. If the table has numeric columns, it recommends a chart type (Bar for categories, Pie for distributions, Line for time-series) and renders it automatically.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--accent);">⚡ Redis cache (with in-memory fallback)</h3>
+    <p>Four layers are cached, keyed by a SHA-256 hash of the normalised text: full answers (120 s), SQL results (10 min), retrieval results (1 h, cleared when a document is uploaded) and query embeddings (24 h). If Redis is missing or down, an in-memory TTL cache takes over, so the app never fails because of the cache.</p>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--accent);">🛡️ Guardrails and observability</h3>
+    <p>Four layers: input validation, blocking of general coding requests, PII protection, and an output buffer that scans streamed tokens. Generated SQL must also pass a read-only check (<code class="inline">SELECT</code>/<code class="inline">WITH</code> only). Langfuse traces agents, tools and guardrail outcomes.</p>
   </div>
 </section>
 
@@ -680,7 +694,7 @@ uv run mcp-server</code></pre>
         <div class="step-num">5</div>
         <div class="step-content">
           <h3>Text splitting (<code class="inline">retriever.py → get_retriever(rebuild=True)</code>)</h3>
-          <p>Uses <code class="inline">RecursiveCharacterTextSplitter</code> with chunk_size=500, chunk_overlap=100. Splits documents into overlapping text chunks for better retrieval.</p>
+          <p>Uses <code class="inline">RecursiveCharacterTextSplitter</code> with chunk_size=750, chunk_overlap=150. Splits documents into overlapping text chunks for better retrieval.</p>
         </div>
       </div>
       <div class="step">
@@ -714,7 +728,7 @@ uv run mcp-server</code></pre>
         <div class="step-num">1</div>
         <div class="step-content">
           <h3>User types: "Who are the top 5 customers by spending?"</h3>
-          <p>Frontend calls <code class="inline">POST /api/chat</code> with the message and conversation history</p>
+          <p>Frontend calls <code class="inline">POST /api/chat/stream</code> with the message and conversation history</p>
         </div>
       </div>
       <div class="step">
@@ -756,7 +770,7 @@ uv run mcp-server</code></pre>
         <div class="step-num">7</div>
         <div class="step-content">
           <h3>Frontend renders the table + chart</h3>
-          <p><code class="inline">chartDetector.ts → detectVisualData()</code> parses the markdown table, finds numeric "spending" column, recommends a Bar chart. <code class="inline">DynamicChart.tsx</code> renders it with Recharts.</p>
+          <p><code class="inline">reportParser.ts → detectVisualData()</code> parses the markdown table, finds numeric "spending" column, recommends a Bar chart. <code class="inline">DynamicChart.tsx</code> renders it with Recharts.</p>
         </div>
       </div>
     </div>
@@ -782,8 +796,8 @@ uv run mcp-server</code></pre>
       <div class="step">
         <div class="step-num">3</div>
         <div class="step-content">
-          <h3>FAISS similarity search</h3>
-          <p>The question is embedded to a vector. FAISS finds the top-4 most similar document chunks (k=4) using cosine similarity.</p>
+          <h3>Hybrid search</h3>
+          <p>The question is embedded; FAISS and BM25 each return their top 10, and Reciprocal Rank Fusion merges them into the top chunks. In <code class="inline">hybrid_rerank</code> mode a cross-encoder then rescores the candidates and drops weak ones; if even the best one scores too low, nothing is returned so the agent says it has no answer.</p>
         </div>
       </div>
       <div class="step">
@@ -805,7 +819,7 @@ uv run mcp-server</code></pre>
 
   <h2>Workflow 4 — LLM Answer Generation</h2>
   <div class="card">
-    <p>Every agent in this system uses the same Groq LLM (<code class="inline">ChatGroq</code>) with different prompts and tools:</p>
+    <p>Every agent in this system uses the same LLM (a LiteLLM Router: Groq primary, a second provider as fallback) with different prompts and tools:</p>
     <ul>
       <li>The LLM <strong>reads the question</strong> and its available tools</li>
       <li>It <strong>decides</strong> which tool to call and with what argument</li>
@@ -813,7 +827,7 @@ uv run mcp-server</code></pre>
       <li>It <strong>decides again</strong> — call another tool, or write the final answer</li>
       <li>This loop is the <strong>ReAct (Reason + Act)</strong> pattern</li>
     </ul>
-    <p>The Groq API receives each message, processes it on specialized LLM hardware (LPUs), and returns the response extremely fast — typically under 2 seconds per step.</p>
+    <p>Groq serves models on specialised hardware, so each step is typically about a second or two. If the primary model fails or is rate-limited, the Router retries and then switches to the fallback model.</p>
   </div>
 </section>
 
@@ -944,11 +958,11 @@ uv run mcp-server</code></pre>
   <h2>🔧 Backend startup — <code class="inline">server.py → lifespan()</code></h2>
   <div class="card">
     <p>When the FastAPI backend starts, the <code class="inline">lifespan</code> async context manager runs in this order:</p>
-    <pre><code><span class="num">1.</span> <span class="cls">ChatGroq</span>(model=<span class="str">"openai/gpt-oss-120b"</span>)       <span class="cm"># Create LLM</span>
-<span class="num">2.</span> <span class="kw">await</span> <span class="fn">get_postgres_tools</span>()               <span class="cm"># Start MCP subprocess</span>
-<span class="num">3.</span> <span class="fn">build_database_agents</span>(llm, mcp_tools)    <span class="cm"># 3 DB agents + tool wrappers</span>
-<span class="num">4.</span> <span class="fn">build_rag_agent</span>(llm, rebuild=<span class="kw">False</span>)      <span class="cm"># Load FAISS or build if missing</span>
-<span class="num">5.</span> <span class="fn">build_supervisor</span>(llm, all_agent_tools)   <span class="cm"># Supervisor with 4 tools</span></code></pre>
+    <pre><code><span class="num">1.</span> <span class="fn">get_configured_llm</span>()                     <span class="cm"># LiteLLM Router (+ fast model)</span>
+<span class="num">2.</span> <span class="kw">async with</span> <span class="fn">open_postgres_session</span>()       <span class="cm"># persistent MCP stdio session</span>
+<span class="num">3.</span> <span class="fn">build_application_agents</span>(llm, mcp_tools)   <span class="cm"># DB agents + RAG agent + supervisor</span>
+<span class="num">4.</span> <span class="kw">await</span> <span class="fn">ask_schema_agent</span>(...)                <span class="cm"># warm the schema cache</span>
+<span class="num">5.</span> <span class="kw">await</span> <span class="fn">llm.ainvoke</span>(<span class="str">"ping"</span>)                 <span class="cm"># warm the LLM connection</span></code></pre>
     <p>Everything is stored in <code class="inline">app_state</code> dict so it persists across requests without reinitializing.</p>
   </div>
 
@@ -971,9 +985,9 @@ uv run mcp-server</code></pre>
 
   <h2>📄 RAG Agent — <code class="inline">rag_agent.py → build_rag_agent()</code></h2>
   <div class="card">
-    <p>Calls <code class="inline">get_retriever(rebuild)</code> to get a FAISS retriever. Creates a <code class="inline">search_knowledge_base</code> tool that:</p>
+    <p>Calls <code class="inline">get_retriever(rebuild)</code> to get the hybrid retriever. Creates a <code class="inline">search_knowledge_base</code> tool that:</p>
     <ol>
-      <li>Calls <code class="inline">retriever.invoke(question)</code> → gets top-4 chunks</li>
+      <li>Calls <code class="inline">retriever.invoke(question)</code> → gets the top chunks using the configured <code class="inline">RETRIEVAL_MODE</code></li>
       <li>Returns each chunk's content + source file name</li>
     </ol>
     <p>Wraps a <code class="inline">rag_agent</code> (ReAct) around it, then wraps that in an outer <code class="inline">ask_rag_agent</code> tool for the supervisor.</p>
@@ -981,19 +995,17 @@ uv run mcp-server</code></pre>
 
   <h2>🗃️ FAISS Pipeline — <code class="inline">retriever.py → get_retriever()</code></h2>
   <div class="card">
-    <pre><code><span class="kw">if</span> rebuild:
-    documents = <span class="fn">load_documents</span>()           <span class="cm"># loader.py: PDF+TXT+MD</span>
-    chunks = <span class="cls">RecursiveCharacterTextSplitter</span>(
-        chunk_size=<span class="num">500</span>, chunk_overlap=<span class="num">100</span>
-    ).split_documents(documents)
-    vectorstore = <span class="fn">create_vectorstore</span>(chunks, embeddings)  <span class="cm"># saves to .faiss_index/</span>
+    <pre><code>splitter = <span class="cls">RecursiveCharacterTextSplitter</span>(chunk_size=<span class="num">750</span>, chunk_overlap=<span class="num">150</span>)
+<span class="kw">if</span> rebuild:
+    chunks = splitter.split_documents(<span class="fn">load_documents</span>())
+    vectorstore = <span class="fn">create_vectorstore</span>(chunks, embeddings)  <span class="cm"># saves FAISS index to disk</span>
 <span class="kw">else</span>:
-    vectorstore = <span class="fn">load_vectorstore</span>(embeddings)    <span class="cm"># loads from .faiss_index/</span>
-
-retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>: <span class="num">4</span>})</code></pre>
+    vectorstore = <span class="fn">load_vectorstore</span>(embeddings)
+<span class="cm"># HybridRetriever adds a BM25 index; mode = faiss | hybrid | hybrid_rerank</span>
+retriever = <span class="cls">HybridRetriever</span>(vectorstore, chunks, mode=<span class="fn">os.getenv</span>(<span class="str">"RETRIEVAL_MODE"</span>, <span class="str">"hybrid"</span>))</code></pre>
   </div>
 
-  <h2>📊 Chart Detection — <code class="inline">chartDetector.ts → detectVisualData()</code></h2>
+  <h2>📊 Chart Detection — <code class="inline">reportParser.ts → detectVisualData()</code></h2>
   <div class="card">
     <p>When an AI message arrives, <code class="inline">detectVisualData(markdown)</code> runs:</p>
     <ol>
@@ -1013,7 +1025,7 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
       <li><code class="inline">checkHealth()</code> — GET /api/health</li>
       <li><code class="inline">fetchDocuments()</code> — GET /api/documents</li>
       <li><code class="inline">uploadDocument(file)</code> — POST /api/upload (multipart)</li>
-      <li><code class="inline">sendChatMessage(message, history)</code> — POST /api/chat; passes last 8 messages as history for follow-up context</li>
+      <li><code class="inline">sendChatMessageStream(message, history, handlers)</code> — POST /api/chat/stream; reads Server-Sent Events (<code class="inline">status</code>, <code class="inline">token</code>, <code class="inline">error</code>) and passes the last 8 messages as history</li>
     </ul>
     <p>All use <code class="inline">VITE_API_URL</code> as base URL (defaults to empty string; Vite proxy handles <code class="inline">/api</code> → <code class="inline">localhost:8001</code> in dev).</p>
   </div>
@@ -1047,7 +1059,7 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
     </div>
     <div class="card-sm">
       <h3>📊 Frontend can be smart about data</h3>
-      <p>Instead of hardcoding chart types, <code class="inline">chartDetector.ts</code> analyzes the AI's markdown output dynamically. The frontend adapts to whatever data the AI returns.</p>
+      <p>Instead of hardcoding chart types, <code class="inline">reportParser.ts</code> analyzes the AI's markdown output dynamically. The frontend adapts to whatever data the AI returns.</p>
     </div>
   </div>
 
@@ -1070,7 +1082,7 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
 
   <h2>How to explain the project in 60 seconds</h2>
   <div class="card" style="border-left:3px solid var(--accent);">
-    <p><em>"I built a multi-agent AI system that lets you chat with a PostgreSQL database and uploaded documents using plain English. The backend uses FastAPI and LangGraph to run a supervisor agent that routes questions to specialist agents — a schema agent, a query agent, an analytics agent, and a document retrieval agent. The database is connected via MCP (Model Context Protocol) using the mcp-postgres-server package. Documents are indexed using FAISS with HuggingFace embeddings. The frontend is React with Recharts and auto-detects when to render a chart from AI-returned markdown tables."</em></p>
+    <p><em>"I built a multi-agent AI system that lets you chat with a PostgreSQL database and uploaded documents using plain English. The backend uses FastAPI and LangGraph to run a supervisor agent that routes questions to specialist agents — a schema agent, a query agent, an analytics agent, and a document retrieval agent. The database is connected via MCP (Model Context Protocol) using the mcp-postgres-server package. Documents are indexed with FastEmbed embeddings into FAISS plus a BM25 index, and retrieved with hybrid search. The frontend is React with Recharts and auto-detects when to render a chart from AI-returned markdown tables."</em></p>
   </div>
 
   <h2>Technical Q&amp;A</h2>
@@ -1082,7 +1094,7 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
 
   <div class="qa">
     <div class="qa-q">What is RAG and how did you implement it?</div>
-    <div class="qa-a">RAG stands for Retrieval-Augmented Generation. Instead of asking the LLM to answer from memory, I retrieve relevant text chunks from documents first, then pass them as context to the LLM. I implemented it using: (1) document loading with PyPDFLoader and TextLoader, (2) chunking with RecursiveCharacterTextSplitter (500 chars, 100 overlap), (3) embedding with HuggingFace all-MiniLM-L6-v2, (4) FAISS for vector storage and similarity search (top-4 chunks), and (5) the retrieved content fed to the RAG agent as context.</div>
+    <div class="qa-a">RAG stands for Retrieval-Augmented Generation. Instead of asking the LLM to answer from memory, I retrieve relevant text chunks from documents first, then pass them as context to the LLM. I implemented it using: (1) document loading with PyPDFLoader and TextLoader, (2) chunking with RecursiveCharacterTextSplitter (750 chars, 150 overlap), (3) embedding with FastEmbed all-MiniLM-L6-v2, (4) FAISS plus BM25 merged by Reciprocal Rank Fusion, with an optional cross-encoder rerank, and (5) the retrieved content fed to the RAG agent as context.</div>
   </div>
 
   <div class="qa">
@@ -1102,7 +1114,7 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
 
   <div class="qa">
     <div class="qa-q">How does the frontend detect when to show a chart?</div>
-    <div class="qa-a">When an AI message arrives, <code class="inline">detectVisualData()</code> in <code class="inline">chartDetector.ts</code> scans the markdown for pipe-delimited table syntax. If it finds a valid table with at least 2 data rows, it checks each column: if more than 70% of values are numeric, it's a data column. The first non-numeric column is the category axis. Chart type is chosen by heuristics: Pie for small distributions (2-8 rows with "status/category" in the header), Line for time-based categories, Bar for everything else.</div>
+    <div class="qa-a">When an AI message arrives, <code class="inline">detectVisualData()</code> in <code class="inline">reportParser.ts</code> scans the markdown for pipe-delimited table syntax. If it finds a valid table with at least 2 data rows, it checks each column: if more than 70% of values are numeric, it's a data column. The first non-numeric column is the category axis. Chart type is chosen by heuristics: Pie for small distributions (2-8 rows with "status/category" in the header), Line for time-based categories, Bar for everything else.</div>
   </div>
 
   <div class="qa">
@@ -1112,7 +1124,22 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
 
   <div class="qa">
     <div class="qa-q">Explain how a user question flows through the whole system.</div>
-    <div class="qa-a">User types a question → React frontend calls POST /api/chat → FastAPI passes it to the supervisor agent (LangGraph) → supervisor LLM decides which specialist agent tool to call → specialist agent calls MCP tools (for DB) or searches FAISS (for docs) → specialist returns structured text to supervisor → supervisor synthesizes a final answer → FastAPI returns it as JSON → React renders it as markdown, optionally as a table + chart.</div>
+    <div class="qa-a">User types a question → React frontend calls POST /api/chat/stream (SSE) → FastAPI passes it to the supervisor agent (LangGraph) → supervisor LLM decides which specialist agent tool to call → specialist agent calls MCP tools (for DB) or searches FAISS (for docs) → specialist returns structured text to supervisor → supervisor synthesizes a final answer → FastAPI returns it as JSON → React renders it as markdown, optionally as a table + chart.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">How did you evaluate the RAG, and what did you learn?</div>
+    <div class="qa-a">I built a separate eval corpus (18 documents, 37 chunks, including conflicting and distractor documents) and a golden set of 38 questions with hand-written evidence spans: 33 answerable and 5 unanswerable. A chunk counts as relevant if it contains an evidence span, so the scoring needs no LLM judge. I measured Precision, Recall, MRR and NDCG at K=5 plus latency, using the real retriever code. The original reranker raised precision from 0.28 to 0.82 but lost recall (0.99 to 0.89) and cost about 200 ms. The cause was a per-chunk score floor, not the candidate pool. Replacing it with a query-level check and a relative margin lifted recall to 0.914 and NDCG to 0.909 and made unanswerable questions return nothing, with no regressions. Limits: the set is small and synthetic, and generation metrics (RAGAS faithfulness) were not run before and after.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">What did you do to make responses fast?</div>
+    <div class="qa-a">Streaming over SSE so text appears immediately; Redis caches for full answers, SQL results, retrieval and embeddings, with an in-memory fallback; a smaller model for SQL generation; warming the LLM connection and the database schema at startup; a persistent MCP session; one tool call per area; short bounded answers; and early rejection of bad requests by the guardrails. Retrieval in the default hybrid mode takes about 3 ms; reranking is opt-in because it adds 130-210 ms.</div>
+  </div>
+
+  <div class="qa">
+    <div class="qa-q">How do you keep the database safe?</div>
+    <div class="qa-a">All access goes through MCP, never a direct connection. Generated SQL must be a single <code class="inline">SELECT</code> or <code class="inline">WITH</code> statement and is rejected if it contains write or admin keywords. Separate guardrail layers block coding requests, mask personal data, and scan the streamed output.</div>
   </div>
 </section>
 
@@ -1160,6 +1187,59 @@ retriever = vectorstore.as_retriever(search_kwargs={<span class="str">"k"</span>
   <div class="card" style="text-align:center;padding:28px;">
     <h2 style="font-size:18px;margin-bottom:8px;">You built an MVP — congratulations! 🎉</h2>
     <p style="color:var(--muted);font-size:14px;">This is a real, working multi-agent AI system. Every component in it is used in production systems at real companies. You have covered Python, FastAPI, LangGraph, MCP, RAG, FAISS, React, TypeScript, Recharts, and PostgreSQL. That is a genuinely strong foundation.</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════ -->
+<section id="s12">
+  <div class="section-label">Section 12</div>
+  <h1>Evaluation &amp; Optimization</h1>
+  <p>What was measured, what changed, and what is still open. The full write-up is in <code class="inline">PROJECT_REVIEW.md</code>; the numbers live in <code class="inline">backend/eval/reports/</code>.</p>
+
+  <h2>RAG retrieval results (K=5, 33 answerable questions)</h2>
+  <div class="card">
+    <table>
+      <tr><th>Strategy</th><th>Precision</th><th>Recall</th><th>MRR</th><th>NDCG</th><th>Latency p50 / p95</th></tr>
+      <tr><td>FAISS</td><td>0.279</td><td>0.965</td><td>0.915</td><td>0.915</td><td>2.2 / 3.9 ms</td></tr>
+      <tr><td>Hybrid (default)</td><td>0.291</td><td>0.990</td><td>0.874</td><td>0.910</td><td>2.3 / 4.7 ms</td></tr>
+      <tr><td>Hybrid + rerank, original rule</td><td>0.819</td><td>0.889</td><td>0.970</td><td>0.890</td><td>203 / 318 ms</td></tr>
+      <tr><td>Hybrid + rerank, after the fix</td><td>0.824</td><td>0.914</td><td>0.970</td><td>0.909</td><td>207 / 267 ms</td></tr>
+      <tr><td>Same, <code class="inline">RERANK_POOL=6</code></td><td>0.830</td><td>0.914</td><td>0.970</td><td>0.909</td><td>128 / 174 ms</td></tr>
+    </table>
+    <p style="margin-top:12px;"><strong>How to read it:</strong> FAISS and hybrid find almost everything but return K chunks every time, so precision is low. The reranker is far more precise but originally dropped useful chunks. The fix replaced the per-chunk score floor with a query-level check plus a relative margin. Result: recall +2.5 points, NDCG +1.9 points, multi-document recall 0.42 to 0.62, and unanswerable questions now return no chunks. Per question: 2 improved, 0 regressed, 31 unchanged.</p>
+  </div>
+
+  <h2>Why responses are fast</h2>
+  <div class="card">
+    <table>
+      <tr><th>Technique</th><th>Where</th><th>Effect</th></tr>
+      <tr><td>Streaming (SSE)</td><td><code class="inline">/api/chat/stream</code></td><td>Status and tokens appear while the answer is still being written</td></tr>
+      <tr><td>Response / SQL / retrieval / embedding caches</td><td><code class="inline">cache.py</code> (Redis, memory fallback)</td><td>Repeated work is skipped entirely</td></tr>
+      <tr><td>Fast model for SQL</td><td><code class="inline">get_fast_llm()</code></td><td>The intermediate step uses a smaller model</td></tr>
+      <tr><td>Warm-up at startup</td><td><code class="inline">server.py</code> lifespan</td><td>LLM connection, schema summary and MCP session are ready before the first question</td></tr>
+      <tr><td>One tool call per area, short answers</td><td>Supervisor prompt, token limits</td><td>Fewer LLM round trips and fewer tokens</td></tr>
+      <tr><td>Early guardrail rejection</td><td><code class="inline">guardrails/</code></td><td>Bad requests return in about 10 ms</td></tr>
+    </table>
+  </div>
+
+  <h2>What changed in the latest round</h2>
+  <div class="card">
+    <ul>
+      <li><strong>LiteLLM</strong> replaced the custom LLM wrappers; an optional OpenRouter fallback was added.</li>
+      <li><strong>Frontend redesign:</strong> a calm "press proof" look (Paper and Ink themes, IBM Plex Sans and Newsreader), question-as-heading layout, ruled report sections, and amounts shown in rupees (₹).</li>
+      <li><strong>RAG evaluation harness</strong> and an improved rerank rule, with offline tests (26 pass).</li>
+    </ul>
+  </div>
+
+  <h2>Honest limits</h2>
+  <div class="card">
+    <ul>
+      <li>The 38-question set is small and synthetic: a regression guard, not a promise about real-world accuracy.</li>
+      <li>RAGAS faithfulness was <strong>not</strong> measured before and after (the LLM quota ran out), so answer-quality gains are not proven.</li>
+      <li>Groq's free tier caps <code class="inline">gpt-oss-120b</code> at 100 requests a day per account; use <code class="inline">gpt-oss-20b</code> or a fallback provider.</li>
+      <li>Reranking is opt-in (<code class="inline">RETRIEVAL_MODE=hybrid_rerank</code>) because it adds latency.</li>
+      <li>API keys that were pasted into chat should be rotated.</li>
+    </ul>
   </div>
 </section>
 

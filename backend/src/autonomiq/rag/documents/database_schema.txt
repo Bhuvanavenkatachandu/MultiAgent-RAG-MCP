@@ -1,0 +1,29 @@
+Printing Press Database Schema
+
+This document summarizes the print-shop database. The live schema is
+introspected through the PostgreSQL MCP server and is authoritative.
+
+Tables:
+1. customers - customer contact details and customer type.
+2. employees - print operators, designers and finishing staff.
+3. services - printing services with pricing unit, base price and GST.
+4. materials - sheets, canvas, vinyl and other consumables.
+5. machines - printers, cutters and other equipment.
+6. print_jobs - one row per customer print order, linked to a customer,
+   an assigned employee and a machine.
+7. job_items - line items for a job, linked to a service and material.
+8. payments - payments linked to a print job (method, status, amount and
+   transaction reference).
+9. job_status_history - audit trail of job status changes.
+10. expenses - operational business expenses.
+
+Key relationships:
+- print_jobs.customer_id -> customers.customer_id
+- print_jobs.assigned_employee_id -> employees.employee_id
+- print_jobs.machine_id -> machines.machine_id
+- job_items.job_id -> print_jobs.job_id
+- job_items.service_id -> services.service_id
+- job_items.material_id -> materials.material_id
+- payments.job_id -> print_jobs.job_id
+- job_status_history.job_id -> print_jobs.job_id
+- job_status_history.changed_by -> employees.employee_id

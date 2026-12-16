@@ -1,78 +1,87 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowUp, Loader2 } from 'lucide-react';
+import { ArrowUp, Square } from 'lucide-react';
 
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
+  onStop?: () => void;
   isLoading: boolean;
 }
 
-export const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, isLoading }) => {
+const MAX_HEIGHT = 180;
+
+export const ChatInput: React.FC<ChatInputProps> = ({ onSendMessage, onStop, isLoading }) => {
   const [input, setInput] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // Auto-resize textarea height
+  // Grow the textarea with its content, up to a cap.
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 180)}px`;
-    }
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, [input]);
 
-  const handleSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  const canSend = input.trim().length > 0 && !isLoading;
 
+  const handleSubmit = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!canSend) return;
     onSendMessage(input.trim());
     setInput('');
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       handleSubmit();
     }
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 pb-4 sm:pb-6">
+    <div className="border-t border-line bg-surface px-4 pb-4 pt-3 sm:px-6">
       <form
         onSubmit={handleSubmit}
-        className="relative flex items-end gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 sm:p-2.5 shadow-md shadow-slate-200/40 dark:shadow-none focus-within:ring-2 focus-within:ring-emerald-500/50 focus-within:border-emerald-500 transition-all"
+        className="mx-auto flex max-w-3xl items-end gap-2 rounded-md border border-fg-subtle/50 bg-surface p-2 focus-within:border-accent focus-within:ring-1 focus-within:ring-accent"
       >
+        <label htmlFor="chat-input" className="sr-only">
+          Your question
+        </label>
         <textarea
+          id="chat-input"
           ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask a question about your PostgreSQL data or uploaded documents..."
+          placeholder="Ask about jobs, customers or documents"
           rows={1}
-          disabled={isLoading}
-          className="flex-1 max-h-44 resize-none bg-transparent px-3 py-2 text-sm sm:text-base outline-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 disabled:opacity-60"
+          className="max-h-44 min-h-[2.5rem] w-full resize-none bg-transparent px-2 py-2 text-ui text-fg placeholder:text-fg-subtle focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         />
 
-        <button
-          type="submit"
-          disabled={!input.trim() || isLoading}
-          className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all ${
-            input.trim() && !isLoading
-              ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 active:scale-95'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed'
-          }`}
-          title="Send message (Enter)"
-        >
-          {isLoading ? (
-            <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
-          ) : (
-            <ArrowUp className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
-          )}
-        </button>
+        {isLoading && onStop ? (
+          <button
+            type="button"
+            onClick={onStop}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-fg-subtle/60 px-3 text-meta font-medium text-fg hover:bg-surface-2"
+          >
+            <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+            Stop
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!canSend}
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg hover:bg-accent-strong disabled:bg-surface-2 disabled:text-fg-subtle"
+            aria-label="Send question"
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
       </form>
-      <div className="mt-2 text-center text-[11px] text-slate-400 dark:text-slate-500">
-        Press <kbd className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Enter</kbd> to send, <kbd className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">Shift + Enter</kbd> for new line.
-      </div>
+      <p className="mx-auto mt-2 max-w-3xl text-meta text-fg-subtle">
+        Enter sends, Shift+Enter adds a line. Check figures before you act on them.
+      </p>
     </div>
   );
 };
+
+export default ChatInput;

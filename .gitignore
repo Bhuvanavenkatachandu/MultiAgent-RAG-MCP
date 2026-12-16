@@ -5,6 +5,9 @@ build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv
@@ -22,3 +25,6 @@ dist/
 
 # OS specific
 .DS_Store
+
+# Evaluation-only virtualenv (see backend/eval/README.md)
+.venv-eval/

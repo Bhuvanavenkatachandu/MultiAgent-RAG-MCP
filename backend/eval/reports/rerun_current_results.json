@@ -1,0 +1,6416 @@
+{
+  "meta": {
+    "run_at_utc": "2026-12-16T17:54:39Z",
+    "git": {
+      "commit": "af83460",
+      "dirty_files_in_rag_code": [
+        "A  src/autonomiq/agents/__init__.py",
+        "AM src/autonomiq/agents/database_agent.py",
+        "AM src/autonomiq/agents/rag_agent.py",
+        "AM src/autonomiq/agents/supervisor.py",
+        "A  src/autonomiq/rag/__init__.py",
+        "AM src/autonomiq/rag/documents/business_rules.txt",
+        "AM src/autonomiq/rag/documents/database_schema.txt",
+        "A  src/autonomiq/rag/documents/return_policy.docx",
+        "A  src/autonomiq/rag/documents/return_policy.txt",
+        "AM src/autonomiq/rag/embeddings.py",
+        "A  src/autonomiq/rag/loader.py",
+        "AM src/autonomiq/rag/retriever.py",
+        "A  src/autonomiq/rag/vectorstore.py"
+      ]
+    },
+    "dataset_version": "1.0",
+    "dataset_sha256": "fa39f82bd4fbc974",
+    "corpus_sha256": "d07e72ca3d26878c",
+    "n_questions_total": 38,
+    "n_questions_run": 38,
+    "k": 5,
+    "report_ks": [
+      3,
+      4,
+      5
+    ],
+    "timing_repeats": 3,
+    "retrieval_config": {
+      "chunk_size": "750",
+      "chunk_overlap": "150",
+      "separators": "[\"\\n\\n\", \"\\n\", \". \", \" \"]",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2 (FastEmbed)",
+      "fusion": "RRF",
+      "rrf_k": "60",
+      "rrf_weights": "0.5 vector / 0.5 bm25 (from source)",
+      "per_retriever_candidates": "min(10, n_chunks)",
+      "bm25": {
+        "k1": "1.5",
+        "b": "0.75"
+      },
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "rerank_pool": 10,
+      "rerank_margin": 5.0,
+      "rerank_score_threshold_default": "-6.0",
+      "retriever_py_sha256": "a3c56993461c4479"
+    },
+    "corpus": {
+      "documents": 18,
+      "chunks": 37,
+      "chunk_chars_mean": 540.5945945945946,
+      "chunk_chars_max": 745
+    },
+    "dependency_versions": {
+      "langchain-core": "1.8.4",
+      "langchain-community": "0.4.2",
+      "langchain-text-splitters": "1.1.3",
+      "faiss-cpu": "1.16.0",
+      "fastembed": "0.9.1",
+      "numpy": "2.5.5",
+      "ragas": "0.4.4",
+      "langchain-groq": "1.2.0",
+      "langchain-google-genai": "4.5.2",
+      "python": "3.14.4"
+    },
+    "command": "python eval/run_eval.py --out eval/reports/rerun_current_results.json",
+    "caches": "disabled (Redis off, RAG-result and embedding caches bypassed)",
+    "metric_definitions": {
+      "relevance": "chunk is relevant iff it contains >=1 manually written evidence span of the question",
+      "precision@k": "relevant chunks / chunks actually returned in top-k (rerank may return fewer than k)",
+      "recall@k": "fraction of the question's evidence spans contained in the union of top-k chunks",
+      "mrr@k": "1/rank of the first relevant chunk (0 if none)",
+      "ndcg@k": "binary gain, ideal = min(k, #relevant chunks) relevant at the top",
+      "latency": "median of repeats; hybrid_rerank = hybrid retrieval + cross-encoder; cache bypassed",
+      "unanswerable": "no evidence; excluded from P/R/MRR/NDCG; chunks returned are all irrelevant by definition"
+    }
+  },
+  "label_verification": {
+    "status": "ok",
+    "questions_checked": 38
+  },
+  "retrieval": {
+    "faiss": {
+      "per_question": [
+        {
+          "id": "f01",
+          "category": "factual",
+          "question": "How much extra does next-day rush production cost?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9,
+            15,
+            13,
+            8,
+            2
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "turnaround_times",
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 2.350624999962747,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f02",
+          "category": "factual",
+          "question": "How quickly will I receive a digital proof?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            8,
+            24,
+            2,
+            35,
+            31
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "quality_standards_tolerances",
+            "shipping_delivery",
+            "returns_refunds_policy",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 2.0441660890355706,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f03",
+          "category": "factual",
+          "question": "What is the maximum weight of a single parcel?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            25,
+            15,
+            26,
+            12
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "packaging_handling",
+            "corporate_bulk_accounts",
+            "packaging_handling",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 2.534082974307239,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f04",
+          "category": "factual",
+          "question": "What bleed do my print files need?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32,
+            33,
+            23,
+            6,
+            24
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "file_requirements_materials",
+            "quality_standards_tolerances",
+            "sustainability_papers",
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 1.7405420076102018,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f05",
+          "category": "factual",
+          "question": "When is the support desk open?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27,
+            10,
+            8,
+            28,
+            9
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions",
+            "press_operations_notices",
+            "turnaround_times",
+            "support_faq_promotions",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 2.1622920176014304,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f06",
+          "category": "factual",
+          "question": "How long are my print files stored?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            26,
+            33,
+            35,
+            32
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "packaging_handling",
+            "file_requirements_materials",
+            "returns_refunds_policy",
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 2.008583047427237,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f07",
+          "category": "factual",
+          "question": "Which payment methods do you accept?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            17
+          ],
+          "retrieved_chunk_ids": [
+            17,
+            1,
+            0,
+            16,
+            14
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment",
+            "gst_invoicing_faq",
+            "gst_invoicing_faq",
+            "cancellation_changes_payment",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 1.786625012755394,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f08",
+          "category": "factual",
+          "question": "Can flyers be laminated?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33,
+            18,
+            26,
+            25,
+            19
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "product_catalog",
+            "packaging_handling",
+            "packaging_handling",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 1.833207905292511,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f09",
+          "category": "factual",
+          "question": "What is the widest material the large format printer can handle?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33,
+            32,
+            23,
+            6,
+            26
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "file_requirements_materials",
+            "quality_standards_tolerances",
+            "sustainability_papers",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 2.6560829719528556,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f10",
+          "category": "factual",
+          "question": "How does the loyalty credit work?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27,
+            17,
+            14,
+            4,
+            29
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions",
+            "cancellation_changes_payment",
+            "corporate_bulk_accounts",
+            "reseller_wholesale_terms",
+            "order_tracking_accounts"
+          ],
+          "retrieval_latency_ms": 1.8787499284371734,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f11",
+          "category": "factual",
+          "question": "How much does a hard-copy proof cost and is a digital proof reliable for colour?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            23,
+            11,
+            8,
+            32
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "quality_standards_tolerances",
+            "press_operations_notices",
+            "turnaround_times",
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 2.6847090339288116,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n01",
+          "category": "table_numeric",
+          "question": "What is the price of 500 double-sided A5 flyers before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            12
+          ],
+          "retrieved_chunk_ids": [
+            12,
+            13,
+            15,
+            33,
+            3
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "file_requirements_materials",
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 2.743916935287416,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n02",
+          "category": "table_numeric",
+          "question": "What is the shipping charge and delivery time to the Metro zone?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2
+          ],
+          "retrieved_chunk_ids": [
+            2,
+            3,
+            28,
+            9,
+            15
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "shipping_delivery",
+            "support_faq_promotions",
+            "turnaround_times",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.4669580161571503,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n03",
+          "category": "table_numeric",
+          "question": "Which volume discount applies to an order of 6,000 flyers?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            12,
+            15,
+            14,
+            25
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "corporate_bulk_accounts",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 2.2537909680977464,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n04",
+          "category": "table_numeric",
+          "question": "What GST rate applies to a saddle-stitched booklet order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            12,
+            15,
+            34,
+            33
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "returns_refunds_policy",
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 2.4723329115659,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n05",
+          "category": "table_numeric",
+          "question": "How long does a 150-page booklet take to produce?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            8,
+            26,
+            15,
+            4,
+            24
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "packaging_handling",
+            "corporate_bulk_accounts",
+            "reseller_wholesale_terms",
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 2.363499952480197,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n06",
+          "category": "table_numeric",
+          "question": "What tolerance applies to the delivered quantity of a run of 400 units?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23
+          ],
+          "retrieved_chunk_ids": [
+            23,
+            3,
+            15,
+            34,
+            13
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "returns_refunds_policy",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 2.3728329688310623,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n07",
+          "category": "table_numeric",
+          "question": "I approved my proof and now want to cancel before printing starts on an INR 8,000 order. What will I be charged?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16,
+            17,
+            24,
+            34,
+            31
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment",
+            "cancellation_changes_payment",
+            "quality_standards_tolerances",
+            "returns_refunds_policy",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 3.686250071041286,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d01",
+          "category": "multi_document",
+          "question": "How many parcels will a 40 kg order be split into, and what will shipping cost to a Metro city if the order is under INR 5,000?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            15,
+            2,
+            12,
+            13
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "shipping_delivery",
+            "pricing_rates",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 4.159791977144778,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d02",
+          "category": "multi_document",
+          "question": "A customer no longer wants the custom banners they ordered. Can they return them, and what if the banners were misprinted?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            35,
+            21,
+            33,
+            31
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "design_services_guide",
+            "file_requirements_materials",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 4.349458962678909,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d03",
+          "category": "multi_document",
+          "question": "I want 250 A4 tri-fold brochures. What do they cost, how long will they take, and can I rush them?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            19,
+            9,
+            15,
+            25,
+            26
+          ],
+          "retrieved_titles": [
+            "product_catalog",
+            "turnaround_times",
+            "corporate_bulk_accounts",
+            "packaging_handling",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 4.479666939005256,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.3333333333333333,
+              "mrr": 0.5,
+              "ndcg": 0.2960819109658652,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 0.3333333333333333,
+              "mrr": 0.5,
+              "ndcg": 0.2960819109658652,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 0.3333333333333333,
+              "mrr": 0.5,
+              "ndcg": 0.2960819109658652,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "d04",
+          "category": "multi_document",
+          "question": "My artwork was in RGB and my brochure colours look dull. Can I claim this as a defect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23,
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32,
+            23,
+            34,
+            35,
+            19
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "quality_standards_tolerances",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 3.42866696882993,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m01",
+          "category": "multi_hop",
+          "question": "How many business days will a brochure order take to produce if it is placed during the festive peak season?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9,
+            8,
+            27,
+            28,
+            19
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "turnaround_times",
+            "support_faq_promotions",
+            "support_faq_promotions",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 3.2608750043436885,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m02",
+          "category": "multi_hop",
+          "question": "A corporate account customer orders 6,000 flyers. Which discount do they get?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            14,
+            15,
+            13,
+            25,
+            18
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "packaging_handling",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 2.732709050178528,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m03",
+          "category": "multi_hop",
+          "question": "I approve the proof for 100 matte business cards at 9:00 and want them next day. What is the price including the rush surcharge, before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            9,
+            12,
+            15,
+            8
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "turnaround_times",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 4.208415979519486,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m04",
+          "category": "multi_hop",
+          "question": "I am reordering an identical brochure job I printed 8 months ago. What production turnaround should I expect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            19,
+            31,
+            35,
+            8
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "product_catalog",
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 3.424833994358778,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0.0,
+              "ndcg": 0.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0.0,
+              "ndcg": 0.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 0.5,
+              "mrr": 0.2,
+              "ndcg": 0.23719771276929622,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "x01",
+          "category": "missing_info",
+          "question": "Do you ship to the United States?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            3,
+            15,
+            2,
+            28,
+            26
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "shipping_delivery",
+            "support_faq_promotions",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 1.9034999422729015,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x02",
+          "category": "missing_info",
+          "question": "What is the price of a custom 3D embossed wedding invitation?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            15,
+            12,
+            4,
+            13,
+            25
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "reseller_wholesale_terms",
+            "pricing_rates",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 3.167000017128885,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x03",
+          "category": "missing_info",
+          "question": "Is there a student discount?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            13,
+            15,
+            12,
+            14,
+            28
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 1.8455000827088952,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x04",
+          "category": "missing_info",
+          "question": "How long does foil stamping last before it wears off?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            26,
+            34,
+            35,
+            33,
+            31
+          ],
+          "retrieved_titles": [
+            "packaging_handling",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "file_requirements_materials",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 2.823124988935888,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x05",
+          "category": "missing_info",
+          "question": "Who is the account manager for the Mumbai region?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            2,
+            30,
+            14,
+            29,
+            1
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "order_tracking_accounts",
+            "corporate_bulk_accounts",
+            "order_tracking_accounts",
+            "gst_invoicing_faq"
+          ],
+          "retrieval_latency_ms": 2.6979580288752913,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "a01",
+          "category": "ambiguous",
+          "question": "How long does delivery take?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            8
+          ],
+          "retrieved_chunk_ids": [
+            4,
+            2,
+            8,
+            26,
+            35
+          ],
+          "retrieved_titles": [
+            "reseller_wholesale_terms",
+            "shipping_delivery",
+            "turnaround_times",
+            "packaging_handling",
+            "returns_refunds_policy"
+          ],
+          "retrieval_latency_ms": 2.5277500972151756,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "a02",
+          "category": "ambiguous",
+          "question": "What is the refund period?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            34,
+            35,
+            36,
+            16
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 2.7568750083446503,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "a03",
+          "category": "ambiguous",
+          "question": "Can I cancel my order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16,
+            36,
+            31,
+            17,
+            30
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment",
+            "returns_refunds_policy",
+            "returns_policy_2023_archived",
+            "cancellation_changes_payment",
+            "order_tracking_accounts"
+          ],
+          "retrieval_latency_ms": 1.901709008961916,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c01",
+          "category": "conflicting",
+          "question": "Within how many days of delivery must a defective print job be reported?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            34
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            8,
+            23,
+            26,
+            31
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "turnaround_times",
+            "quality_standards_tolerances",
+            "packaging_handling",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 2.4248339468613267,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.8503449055347546,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c02",
+          "category": "conflicting",
+          "question": "What is the return window and restocking fee for standard stock items?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            15,
+            36,
+            16
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "corporate_bulk_accounts",
+            "returns_refunds_policy",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 2.621916006319225,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c03",
+          "category": "conflicting",
+          "question": "What is the minimum order value for free shipping?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3,
+            28
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            15,
+            28,
+            2,
+            17
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "support_faq_promotions",
+            "shipping_delivery",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 2.024332992732525,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.7039180890341347,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.75,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9060254355346823,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.6,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9060254355346823,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c04",
+          "category": "conflicting",
+          "question": "How long do refunds take and when is manager approval needed?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            34,
+            16,
+            27
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "cancellation_changes_payment",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 2.4725000839680433,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        }
+      ],
+      "summary": {
+        "n_answerable": 33,
+        "n_unanswerable": 5,
+        "retrieval_latency_ms": {
+          "mean": 2.6644912340041054,
+          "p50": 2.4725000839680433,
+          "p95": 4.349458962678909
+        },
+        "rerank_latency_ms_mean": 0.0,
+        "at_k": {
+          "3": {
+            "precision": 0.4343434343434343,
+            "recall": 0.9343434343434343,
+            "mrr": 0.9090909090909091,
+            "ndcg": 0.8949353933913227,
+            "irrelevant_chunks": 1.696969696969697,
+            "redundant_relevant_chunks": 0.0,
+            "retrieved": 3.0,
+            "unanswerable_mean_chunks_returned": 3.0
+          },
+          "4": {
+            "precision": 0.3333333333333333,
+            "recall": 0.9343434343434343,
+            "mrr": 0.9090909090909091,
+            "ndcg": 0.9010598584367937,
+            "irrelevant_chunks": 2.6666666666666665,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 4.0,
+            "unanswerable_mean_chunks_returned": 4.0
+          },
+          "5": {
+            "precision": 0.2787878787878788,
+            "recall": 0.9646464646464646,
+            "mrr": 0.9151515151515152,
+            "ndcg": 0.9154354773925086,
+            "irrelevant_chunks": 3.606060606060606,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 5.0,
+            "unanswerable_mean_chunks_returned": 5.0
+          }
+        },
+        "by_category_at_5": {
+          "ambiguous": {
+            "n": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 0.6666666666666666,
+            "ndcg": 0.7956176024115139
+          },
+          "conflicting": {
+            "n": 4,
+            "precision": 0.45,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 0.9390925852673593
+          },
+          "factual": {
+            "n": 11,
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          },
+          "multi_document": {
+            "n": 4,
+            "precision": 0.35000000000000003,
+            "recall": 0.8333333333333334,
+            "mrr": 0.875,
+            "ndcg": 0.8039506750285133
+          },
+          "multi_hop": {
+            "n": 4,
+            "precision": 0.35000000000000003,
+            "recall": 0.875,
+            "mrr": 0.675,
+            "ndcg": 0.7125862263836886
+          },
+          "table_numeric": {
+            "n": 7,
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          }
+        }
+      }
+    },
+    "hybrid": {
+      "per_question": [
+        {
+          "id": "f01",
+          "category": "factual",
+          "question": "How much extra does next-day rush production cost?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9,
+            15,
+            8,
+            10,
+            13
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "corporate_bulk_accounts",
+            "turnaround_times",
+            "press_operations_notices",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 2.528917044401169,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f02",
+          "category": "factual",
+          "question": "How quickly will I receive a digital proof?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            8,
+            27,
+            21,
+            22
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "turnaround_times",
+            "support_faq_promotions",
+            "design_services_guide",
+            "design_services_guide"
+          ],
+          "retrieval_latency_ms": 2.0039579831063747,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f03",
+          "category": "factual",
+          "question": "What is the maximum weight of a single parcel?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            33,
+            12,
+            23,
+            25
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "file_requirements_materials",
+            "pricing_rates",
+            "quality_standards_tolerances",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 2.08062503952533,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f04",
+          "category": "factual",
+          "question": "What bleed do my print files need?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32,
+            23,
+            21,
+            24,
+            26
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "quality_standards_tolerances",
+            "design_services_guide",
+            "quality_standards_tolerances",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 1.8063749885186553,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f05",
+          "category": "factual",
+          "question": "When is the support desk open?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27,
+            10,
+            9,
+            3,
+            8
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions",
+            "press_operations_notices",
+            "turnaround_times",
+            "shipping_delivery",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 2.0055839559063315,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f06",
+          "category": "factual",
+          "question": "How long are my print files stored?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            32,
+            26,
+            0,
+            33
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "file_requirements_materials",
+            "packaging_handling",
+            "gst_invoicing_faq",
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 1.9874169956892729,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f07",
+          "category": "factual",
+          "question": "Which payment methods do you accept?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            17
+          ],
+          "retrieved_chunk_ids": [
+            1,
+            17,
+            0,
+            16,
+            35
+          ],
+          "retrieved_titles": [
+            "gst_invoicing_faq",
+            "cancellation_changes_payment",
+            "gst_invoicing_faq",
+            "cancellation_changes_payment",
+            "returns_refunds_policy"
+          ],
+          "retrieval_latency_ms": 1.7365840030834079,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f08",
+          "category": "factual",
+          "question": "Can flyers be laminated?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33,
+            26,
+            18,
+            19,
+            25
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "packaging_handling",
+            "product_catalog",
+            "product_catalog",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 2.0264999475330114,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f09",
+          "category": "factual",
+          "question": "What is the widest material the large format printer can handle?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33,
+            26,
+            10,
+            23,
+            18
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "packaging_handling",
+            "press_operations_notices",
+            "quality_standards_tolerances",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 2.5600000517442822,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f10",
+          "category": "factual",
+          "question": "How does the loyalty credit work?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27,
+            17,
+            14,
+            13,
+            21
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions",
+            "cancellation_changes_payment",
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "design_services_guide"
+          ],
+          "retrieval_latency_ms": 2.046665991656482,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f11",
+          "category": "factual",
+          "question": "How much does a hard-copy proof cost and is a digital proof reliable for colour?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            23,
+            8,
+            22,
+            14
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "quality_standards_tolerances",
+            "turnaround_times",
+            "design_services_guide",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.733625005930662,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n01",
+          "category": "table_numeric",
+          "question": "What is the price of 500 double-sided A5 flyers before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            12
+          ],
+          "retrieved_chunk_ids": [
+            12,
+            13,
+            18,
+            9,
+            17
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates",
+            "product_catalog",
+            "turnaround_times",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 2.841499983333051,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n02",
+          "category": "table_numeric",
+          "question": "What is the shipping charge and delivery time to the Metro zone?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2
+          ],
+          "retrieved_chunk_ids": [
+            2,
+            3,
+            15,
+            28,
+            8
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "support_faq_promotions",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 2.606333000585437,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n03",
+          "category": "table_numeric",
+          "question": "Which volume discount applies to an order of 6,000 flyers?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            14,
+            12,
+            15,
+            28
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 2.738750074058771,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n04",
+          "category": "table_numeric",
+          "question": "What GST rate applies to a saddle-stitched booklet order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            12,
+            14,
+            23,
+            15
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "quality_standards_tolerances",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.42620799690485,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n05",
+          "category": "table_numeric",
+          "question": "How long does a 150-page booklet take to produce?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            8,
+            35,
+            25,
+            30,
+            26
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "returns_refunds_policy",
+            "packaging_handling",
+            "order_tracking_accounts",
+            "packaging_handling"
+          ],
+          "retrieval_latency_ms": 2.2902919445186853,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n06",
+          "category": "table_numeric",
+          "question": "What tolerance applies to the delivered quantity of a run of 400 units?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23
+          ],
+          "retrieved_chunk_ids": [
+            23,
+            13,
+            12,
+            34,
+            3
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "pricing_rates",
+            "pricing_rates",
+            "returns_refunds_policy",
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 2.373790950514376,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n07",
+          "category": "table_numeric",
+          "question": "I approved my proof and now want to cancel before printing starts on an INR 8,000 order. What will I be charged?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16,
+            17,
+            24,
+            14,
+            0
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment",
+            "cancellation_changes_payment",
+            "quality_standards_tolerances",
+            "corporate_bulk_accounts",
+            "gst_invoicing_faq"
+          ],
+          "retrieval_latency_ms": 3.5777920857071877,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d01",
+          "category": "multi_document",
+          "question": "How many parcels will a 40 kg order be split into, and what will shipping cost to a Metro city if the order is under INR 5,000?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            15,
+            2,
+            28,
+            12
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "corporate_bulk_accounts",
+            "shipping_delivery",
+            "support_faq_promotions",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 5.537166027352214,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d02",
+          "category": "multi_document",
+          "question": "A customer no longer wants the custom banners they ordered. Can they return them, and what if the banners were misprinted?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            35,
+            34,
+            21,
+            31,
+            19
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "design_services_guide",
+            "returns_policy_2023_archived",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 6.759416894055903,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d03",
+          "category": "multi_document",
+          "question": "I want 250 A4 tri-fold brochures. What do they cost, how long will they take, and can I rush them?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            19,
+            9,
+            18,
+            12,
+            15
+          ],
+          "retrieved_titles": [
+            "product_catalog",
+            "turnaround_times",
+            "product_catalog",
+            "pricing_rates",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 5.413540988229215,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.3333333333333333,
+              "mrr": 0.5,
+              "ndcg": 0.2960819109658652,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0,
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 0.6666666666666666,
+              "mrr": 0.5,
+              "ndcg": 0.49818925746641285,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 0.6666666666666666,
+              "mrr": 0.5,
+              "ndcg": 0.49818925746641285,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "d04",
+          "category": "multi_document",
+          "question": "My artwork was in RGB and my brochure colours look dull. Can I claim this as a defect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23,
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32,
+            23,
+            34,
+            35,
+            31
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "quality_standards_tolerances",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 5.34237502142787,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m01",
+          "category": "multi_hop",
+          "question": "How many business days will a brochure order take to produce if it is placed during the festive peak season?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9,
+            8,
+            27,
+            28,
+            10
+          ],
+          "retrieved_titles": [
+            "turnaround_times",
+            "turnaround_times",
+            "support_faq_promotions",
+            "support_faq_promotions",
+            "press_operations_notices"
+          ],
+          "retrieval_latency_ms": 3.4775830572471023,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m02",
+          "category": "multi_hop",
+          "question": "A corporate account customer orders 6,000 flyers. Which discount do they get?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            14,
+            13,
+            15,
+            18,
+            29
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "product_catalog",
+            "order_tracking_accounts"
+          ],
+          "retrieval_latency_ms": 2.8050419641658664,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m03",
+          "category": "multi_hop",
+          "question": "I approve the proof for 100 matte business cards at 9:00 and want them next day. What is the price including the rush surcharge, before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            9,
+            12,
+            18,
+            27
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "turnaround_times",
+            "pricing_rates",
+            "product_catalog",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 4.595541977323592,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m04",
+          "category": "multi_hop",
+          "question": "I am reordering an identical brochure job I printed 8 months ago. What production turnaround should I expect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            14,
+            8,
+            0,
+            19
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "corporate_bulk_accounts",
+            "turnaround_times",
+            "gst_invoicing_faq",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 3.468792070634663,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "x01",
+          "category": "missing_info",
+          "question": "Do you ship to the United States?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            3,
+            2,
+            26,
+            1,
+            15
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "shipping_delivery",
+            "packaging_handling",
+            "gst_invoicing_faq",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.060582977719605,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x02",
+          "category": "missing_info",
+          "question": "What is the price of a custom 3D embossed wedding invitation?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            18,
+            12,
+            13,
+            21,
+            15
+          ],
+          "retrieved_titles": [
+            "product_catalog",
+            "pricing_rates",
+            "pricing_rates",
+            "design_services_guide",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.4368329904973507,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x03",
+          "category": "missing_info",
+          "question": "Is there a student discount?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            13,
+            14,
+            24,
+            27,
+            16
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "corporate_bulk_accounts",
+            "quality_standards_tolerances",
+            "support_faq_promotions",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 2.13479099329561,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x04",
+          "category": "missing_info",
+          "question": "How long does foil stamping last before it wears off?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            33,
+            8,
+            26,
+            34,
+            21
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "turnaround_times",
+            "packaging_handling",
+            "returns_refunds_policy",
+            "design_services_guide"
+          ],
+          "retrieval_latency_ms": 2.4591670371592045,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "x05",
+          "category": "missing_info",
+          "question": "Who is the account manager for the Mumbai region?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [
+            14,
+            2,
+            30,
+            29,
+            27
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "shipping_delivery",
+            "order_tracking_accounts",
+            "order_tracking_accounts",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 1.8987079383805394,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "irrelevant_chunks": 3
+            },
+            "4": {
+              "retrieved": 4,
+              "irrelevant_chunks": 4
+            },
+            "5": {
+              "retrieved": 5,
+              "irrelevant_chunks": 5
+            }
+          }
+        },
+        {
+          "id": "a01",
+          "category": "ambiguous",
+          "question": "How long does delivery take?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            8
+          ],
+          "retrieved_chunk_ids": [
+            4,
+            35,
+            2,
+            28,
+            8
+          ],
+          "retrieved_titles": [
+            "reseller_wholesale_terms",
+            "returns_refunds_policy",
+            "shipping_delivery",
+            "support_faq_promotions",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 1.8879579147323966,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.5,
+              "mrr": 0.3333333333333333,
+              "ndcg": 0.3065735963827292,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 0.5,
+              "mrr": 0.3333333333333333,
+              "ndcg": 0.3065735963827292,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333,
+              "ndcg": 0.5437713091520254,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "a02",
+          "category": "ambiguous",
+          "question": "What is the refund period?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            34,
+            16,
+            18
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "cancellation_changes_payment",
+            "product_catalog"
+          ],
+          "retrieval_latency_ms": 1.8979579908773303,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "a03",
+          "category": "ambiguous",
+          "question": "Can I cancel my order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16,
+            30,
+            27,
+            3,
+            0
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment",
+            "order_tracking_accounts",
+            "support_faq_promotions",
+            "shipping_delivery",
+            "gst_invoicing_faq"
+          ],
+          "retrieval_latency_ms": 1.5254579484462738,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c01",
+          "category": "conflicting",
+          "question": "Within how many days of delivery must a defective print job be reported?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            34
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            31,
+            23,
+            8,
+            4
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "returns_policy_2023_archived",
+            "quality_standards_tolerances",
+            "turnaround_times",
+            "reseller_wholesale_terms"
+          ],
+          "retrieval_latency_ms": 2.7125419583171606,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c02",
+          "category": "conflicting",
+          "question": "What is the return window and restocking fee for standard stock items?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            16,
+            36,
+            15
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "cancellation_changes_payment",
+            "returns_refunds_policy",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 2.847875002771616,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c03",
+          "category": "conflicting",
+          "question": "What is the minimum order value for free shipping?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3,
+            28
+          ],
+          "retrieved_chunk_ids": [
+            15,
+            3,
+            2,
+            28,
+            24
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "shipping_delivery",
+            "shipping_delivery",
+            "support_faq_promotions",
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 2.165707992389798,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.5,
+              "mrr": 0.5,
+              "ndcg": 0.5307212739772434,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": [
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.75,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.7328286204777911,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.6,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.7328286204777911,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c04",
+          "category": "conflicting",
+          "question": "How long do refunds take and when is manager approval needed?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            16,
+            14,
+            36
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "cancellation_changes_payment",
+            "corporate_bulk_accounts",
+            "returns_refunds_policy"
+          ],
+          "retrieval_latency_ms": 2.5324999587610364,
+          "rerank_latency_ms": 0.0,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        }
+      ],
+      "summary": {
+        "n_answerable": 33,
+        "n_unanswerable": 5,
+        "retrieval_latency_ms": {
+          "mean": 2.798169888065834,
+          "p50": 2.4368329904973507,
+          "p95": 5.537166027352214
+        },
+        "rerank_latency_ms_mean": 0.0,
+        "at_k": {
+          "3": {
+            "precision": 0.45454545454545453,
+            "recall": 0.9494949494949495,
+            "mrr": 0.8737373737373737,
+            "ndcg": 0.8907647360142046,
+            "irrelevant_chunks": 1.6363636363636365,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 3.0,
+            "unanswerable_mean_chunks_returned": 3.0
+          },
+          "4": {
+            "precision": 0.3560606060606061,
+            "recall": 0.9747474747474747,
+            "mrr": 0.8737373737373737,
+            "ndcg": 0.903013666105147,
+            "irrelevant_chunks": 2.5757575757575757,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 4.0,
+            "unanswerable_mean_chunks_returned": 4.0
+          },
+          "5": {
+            "precision": 0.2909090909090909,
+            "recall": 0.9898989898989898,
+            "mrr": 0.8737373737373737,
+            "ndcg": 0.9102014755830043,
+            "irrelevant_chunks": 3.5454545454545454,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 5.0,
+            "unanswerable_mean_chunks_returned": 5.0
+          }
+        },
+        "by_category_at_5": {
+          "ambiguous": {
+            "n": 3,
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 0.611111111111111,
+            "ndcg": 0.7457325709230987
+          },
+          "conflicting": {
+            "n": 4,
+            "precision": 0.45,
+            "recall": 1.0,
+            "mrr": 0.875,
+            "ndcg": 0.9332071551194477
+          },
+          "factual": {
+            "n": 11,
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 0.9090909090909091,
+            "ndcg": 0.9328963188311742
+          },
+          "multi_document": {
+            "n": 4,
+            "precision": 0.4,
+            "recall": 0.9166666666666666,
+            "mrr": 0.875,
+            "ndcg": 0.85447751165365
+          },
+          "multi_hop": {
+            "n": 4,
+            "precision": 0.4,
+            "recall": 1.0,
+            "mrr": 0.75,
+            "ndcg": 0.8467132018086354
+          },
+          "table_numeric": {
+            "n": 7,
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          }
+        }
+      }
+    },
+    "hybrid_rerank": {
+      "per_question": [
+        {
+          "id": "f01",
+          "category": "factual",
+          "question": "How much extra does next-day rush production cost?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9
+          ],
+          "retrieved_titles": [
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 216.48637496400625,
+          "rerank_latency_ms": 201.99866697657853,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f02",
+          "category": "factual",
+          "question": "How quickly will I receive a digital proof?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            24,
+            8
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 205.4938740329817,
+          "rerank_latency_ms": 202.29733304586262,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6309297535714575,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f03",
+          "category": "factual",
+          "question": "What is the maximum weight of a single parcel?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3
+          ],
+          "retrieved_titles": [
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 252.98129196744412,
+          "rerank_latency_ms": 249.85529202967882,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f04",
+          "category": "factual",
+          "question": "What bleed do my print files need?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 213.31725001800805,
+          "rerank_latency_ms": 209.77854204829782,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f05",
+          "category": "factual",
+          "question": "When is the support desk open?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 210.68220888264477,
+          "rerank_latency_ms": 207.9417499480769,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f06",
+          "category": "factual",
+          "question": "How long are my print files stored?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 224.4158749235794,
+          "rerank_latency_ms": 220.69766698405147,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f07",
+          "category": "factual",
+          "question": "Which payment methods do you accept?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            17
+          ],
+          "retrieved_chunk_ids": [
+            17
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 180.27883302420378,
+          "rerank_latency_ms": 175.50345801282674,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f08",
+          "category": "factual",
+          "question": "Can flyers be laminated?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials"
+          ],
+          "retrieval_latency_ms": 216.76299895625561,
+          "rerank_latency_ms": 214.31483305059373,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f09",
+          "category": "factual",
+          "question": "What is the widest material the large format printer can handle?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            33
+          ],
+          "retrieved_chunk_ids": [
+            33,
+            26,
+            10
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "packaging_handling",
+            "press_operations_notices"
+          ],
+          "retrieval_latency_ms": 185.12158188968897,
+          "rerank_latency_ms": 180.70716597139835,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f10",
+          "category": "factual",
+          "question": "How does the loyalty credit work?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            27
+          ],
+          "retrieved_chunk_ids": [
+            27
+          ],
+          "retrieved_titles": [
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 156.0670001199469,
+          "rerank_latency_ms": 151.06000006198883,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "f11",
+          "category": "factual",
+          "question": "How much does a hard-copy proof cost and is a digital proof reliable for colour?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            24
+          ],
+          "retrieved_chunk_ids": [
+            24
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 240.5530420364812,
+          "rerank_latency_ms": 236.1072920029983,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n01",
+          "category": "table_numeric",
+          "question": "What is the price of 500 double-sided A5 flyers before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            12
+          ],
+          "retrieved_chunk_ids": [
+            12,
+            13
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 206.38474996667355,
+          "rerank_latency_ms": 202.05949991941452,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n02",
+          "category": "table_numeric",
+          "question": "What is the shipping charge and delivery time to the Metro zone?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2
+          ],
+          "retrieved_chunk_ids": [
+            2,
+            3,
+            28
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "shipping_delivery",
+            "support_faq_promotions"
+          ],
+          "retrieval_latency_ms": 173.8078339258209,
+          "rerank_latency_ms": 169.9424999533221,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n03",
+          "category": "table_numeric",
+          "question": "Which volume discount applies to an order of 6,000 flyers?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            14
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "corporate_bulk_accounts"
+          ],
+          "retrieval_latency_ms": 208.12795811798424,
+          "rerank_latency_ms": 203.40741705149412,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n04",
+          "category": "table_numeric",
+          "question": "What GST rate applies to a saddle-stitched booklet order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13
+          ],
+          "retrieved_chunk_ids": [
+            13,
+            12
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 209.58687597885728,
+          "rerank_latency_ms": 204.53845895826817,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n05",
+          "category": "table_numeric",
+          "question": "How long does a 150-page booklet take to produce?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8
+          ],
+          "retrieved_chunk_ids": [
+            8
+          ],
+          "retrieved_titles": [
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 160.45754204969853,
+          "rerank_latency_ms": 156.82962501887232,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n06",
+          "category": "table_numeric",
+          "question": "What tolerance applies to the delivered quantity of a run of 400 units?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23
+          ],
+          "retrieved_chunk_ids": [
+            23
+          ],
+          "retrieved_titles": [
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 205.52091603167355,
+          "rerank_latency_ms": 201.51050004642457,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "n07",
+          "category": "table_numeric",
+          "question": "I approved my proof and now want to cancel before printing starts on an INR 8,000 order. What will I be charged?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 180.30383402947336,
+          "rerank_latency_ms": 174.15570898447186,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "d01",
+          "category": "multi_document",
+          "question": "How many parcels will a 40 kg order be split into, and what will shipping cost to a Metro city if the order is under INR 5,000?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3
+          ],
+          "retrieved_chunk_ids": [
+            3
+          ],
+          "retrieved_titles": [
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 230.63512507360429,
+          "rerank_latency_ms": 223.36962504778057,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "d02",
+          "category": "multi_document",
+          "question": "A customer no longer wants the custom banners they ordered. Can they return them, and what if the banners were misprinted?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            35
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy"
+          ],
+          "retrieval_latency_ms": 191.17762404493988,
+          "rerank_latency_ms": 185.57866604533046,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.3333333333333333,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1,
+                2
+              ]
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.3333333333333333,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1,
+                2
+              ]
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.3333333333333333,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1,
+                2
+              ]
+            }
+          }
+        },
+        {
+          "id": "d03",
+          "category": "multi_document",
+          "question": "I want 250 A4 tri-fold brochures. What do they cost, how long will they take, and can I rush them?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            12,
+            19,
+            9
+          ],
+          "retrieved_titles": [
+            "pricing_rates",
+            "product_catalog",
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 236.7042499827221,
+          "rerank_latency_ms": 229.38433301169425,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.7039180890341347,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "4": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.7039180890341347,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            },
+            "5": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.7039180890341347,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                1
+              ]
+            }
+          }
+        },
+        {
+          "id": "d04",
+          "category": "multi_document",
+          "question": "My artwork was in RGB and my brochure colours look dull. Can I claim this as a defect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            23,
+            32
+          ],
+          "retrieved_chunk_ids": [
+            32,
+            23
+          ],
+          "retrieved_titles": [
+            "file_requirements_materials",
+            "quality_standards_tolerances"
+          ],
+          "retrieval_latency_ms": 168.91545697581023,
+          "rerank_latency_ms": 163.11029100324959,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m01",
+          "category": "multi_hop",
+          "question": "How many business days will a brochure order take to produce if it is placed during the festive peak season?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            9
+          ],
+          "retrieved_chunk_ids": [
+            9
+          ],
+          "retrieved_titles": [
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 180.83554203622043,
+          "rerank_latency_ms": 175.3005830105394,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "m02",
+          "category": "multi_hop",
+          "question": "A corporate account customer orders 6,000 flyers. Which discount do they get?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            13,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            14,
+            13
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "pricing_rates"
+          ],
+          "retrieval_latency_ms": 212.64000004157424,
+          "rerank_latency_ms": 208.41845800168812,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "m03",
+          "category": "multi_hop",
+          "question": "I approve the proof for 100 matte business cards at 9:00 and want them next day. What is the price including the rush surcharge, before GST?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            9,
+            12
+          ],
+          "retrieved_chunk_ids": [
+            9
+          ],
+          "retrieved_titles": [
+            "turnaround_times"
+          ],
+          "retrieval_latency_ms": 243.13354108016938,
+          "rerank_latency_ms": 234.11137505900115,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 0.6666666666666666,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "m04",
+          "category": "multi_hop",
+          "question": "I am reordering an identical brochure job I printed 8 months ago. What production turnaround should I expect?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            8,
+            14
+          ],
+          "retrieved_chunk_ids": [
+            14,
+            34,
+            8,
+            16
+          ],
+          "retrieved_titles": [
+            "corporate_bulk_accounts",
+            "returns_refunds_policy",
+            "turnaround_times",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 186.96149997413158,
+          "rerank_latency_ms": 180.27062504552305,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9197207891481876,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "x01",
+          "category": "missing_info",
+          "question": "Do you ship to the United States?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [],
+          "retrieved_titles": [],
+          "retrieval_latency_ms": 180.91075005941093,
+          "rerank_latency_ms": 178.15558309666812,
+          "at_k": {
+            "3": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "4": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "5": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            }
+          }
+        },
+        {
+          "id": "x02",
+          "category": "missing_info",
+          "question": "What is the price of a custom 3D embossed wedding invitation?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [],
+          "retrieved_titles": [],
+          "retrieval_latency_ms": 219.73025088664144,
+          "rerank_latency_ms": 214.59008392412215,
+          "at_k": {
+            "3": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "4": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "5": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            }
+          }
+        },
+        {
+          "id": "x03",
+          "category": "missing_info",
+          "question": "Is there a student discount?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [],
+          "retrieved_titles": [],
+          "retrieval_latency_ms": 215.50620906054974,
+          "rerank_latency_ms": 213.00812507979572,
+          "at_k": {
+            "3": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "4": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "5": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            }
+          }
+        },
+        {
+          "id": "x04",
+          "category": "missing_info",
+          "question": "How long does foil stamping last before it wears off?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [],
+          "retrieved_titles": [],
+          "retrieval_latency_ms": 185.67300005815923,
+          "rerank_latency_ms": 180.2512500435114,
+          "at_k": {
+            "3": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "4": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "5": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            }
+          }
+        },
+        {
+          "id": "x05",
+          "category": "missing_info",
+          "question": "Who is the account manager for the Mumbai region?",
+          "answerable": false,
+          "relevant_chunk_ids": [],
+          "retrieved_chunk_ids": [],
+          "retrieved_titles": [],
+          "retrieval_latency_ms": 183.80129092838615,
+          "rerank_latency_ms": 180.619457969442,
+          "at_k": {
+            "3": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "4": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            },
+            "5": {
+              "retrieved": 0,
+              "irrelevant_chunks": 0
+            }
+          }
+        },
+        {
+          "id": "a01",
+          "category": "ambiguous",
+          "question": "How long does delivery take?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            8
+          ],
+          "retrieved_chunk_ids": [
+            2,
+            35,
+            31,
+            4,
+            3
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "returns_refunds_policy",
+            "returns_policy_2023_archived",
+            "reseller_wholesale_terms",
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 181.57854094170034,
+          "rerank_latency_ms": 178.5262079210952,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.3333333333333333,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.25,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.2,
+              "recall": 0.5,
+              "mrr": 1.0,
+              "ndcg": 0.6131471927654584,
+              "irrelevant_chunks": 4,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": [
+                0
+              ]
+            }
+          }
+        },
+        {
+          "id": "a02",
+          "category": "ambiguous",
+          "question": "What is the refund period?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            34,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35,
+            34,
+            36,
+            16
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "returns_refunds_policy",
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 165.04779201932251,
+          "rerank_latency_ms": 162.2629170306027,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.5,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 2,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 5,
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5,
+              "ndcg": 0.6934264036172708,
+              "irrelevant_chunks": 3,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "a03",
+          "category": "ambiguous",
+          "question": "Can I cancel my order?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            16
+          ],
+          "retrieved_chunk_ids": [
+            16
+          ],
+          "retrieved_titles": [
+            "cancellation_changes_payment"
+          ],
+          "retrieval_latency_ms": 158.57049997430295,
+          "rerank_latency_ms": 154.96633399743587,
+          "at_k": {
+            "3": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 1,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c01",
+          "category": "conflicting",
+          "question": "Within how many days of delivery must a defective print job be reported?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            34
+          ],
+          "retrieved_chunk_ids": [
+            34,
+            31
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 194.0419569145888,
+          "rerank_latency_ms": 189.67204098589718,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c02",
+          "category": "conflicting",
+          "question": "What is the return window and restocking fee for standard stock items?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            35,
+            31
+          ],
+          "retrieved_titles": [
+            "returns_refunds_policy",
+            "returns_policy_2023_archived"
+          ],
+          "retrieval_latency_ms": 173.3494169311598,
+          "rerank_latency_ms": 167.9822918958962,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c03",
+          "category": "conflicting",
+          "question": "What is the minimum order value for free shipping?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            2,
+            3,
+            28
+          ],
+          "retrieved_chunk_ids": [
+            3,
+            28,
+            15,
+            2
+          ],
+          "retrieved_titles": [
+            "shipping_delivery",
+            "support_faq_promotions",
+            "corporate_bulk_accounts",
+            "shipping_delivery"
+          ],
+          "retrieval_latency_ms": 185.61174999922514,
+          "rerank_latency_ms": 182.4488330166787,
+          "at_k": {
+            "3": {
+              "retrieved": 3,
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.7653606369886217,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 4,
+              "precision": 0.75,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9674679834891693,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 4,
+              "precision": 0.75,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 0.9674679834891693,
+              "irrelevant_chunks": 1,
+              "redundant_relevant_chunks": 1,
+              "missed_spans": []
+            }
+          }
+        },
+        {
+          "id": "c04",
+          "category": "conflicting",
+          "question": "How long do refunds take and when is manager approval needed?",
+          "answerable": true,
+          "relevant_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_chunk_ids": [
+            31,
+            35
+          ],
+          "retrieved_titles": [
+            "returns_policy_2023_archived",
+            "returns_refunds_policy"
+          ],
+          "retrieval_latency_ms": 169.73458300344646,
+          "rerank_latency_ms": 165.10770795866847,
+          "at_k": {
+            "3": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "4": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            },
+            "5": {
+              "retrieved": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0,
+              "ndcg": 1.0,
+              "irrelevant_chunks": 0,
+              "redundant_relevant_chunks": 0,
+              "missed_spans": []
+            }
+          }
+        }
+      ],
+      "summary": {
+        "n_answerable": 33,
+        "n_unanswerable": 5,
+        "retrieval_latency_ms": {
+          "mean": 197.6555031816181,
+          "p50": 191.17762404493988,
+          "p95": 243.13354108016938
+        },
+        "rerank_latency_ms_mean": 192.89053945287475,
+        "at_k": {
+          "3": {
+            "precision": 0.8383838383838385,
+            "recall": 0.9141414141414141,
+            "mrr": 0.9696969696969697,
+            "ndcg": 0.9023967162480898,
+            "irrelevant_chunks": 0.42424242424242425,
+            "redundant_relevant_chunks": 0.0,
+            "retrieved": 1.696969696969697,
+            "unanswerable_mean_chunks_returned": 0.0
+          },
+          "4": {
+            "precision": 0.8282828282828283,
+            "recall": 0.9141414141414141,
+            "mrr": 0.9696969696969697,
+            "ndcg": 0.908521181293561,
+            "irrelevant_chunks": 0.5151515151515151,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 1.8181818181818181,
+            "unanswerable_mean_chunks_returned": 0.0
+          },
+          "5": {
+            "precision": 0.8237373737373738,
+            "recall": 0.9141414141414141,
+            "mrr": 0.9696969696969697,
+            "ndcg": 0.908521181293561,
+            "irrelevant_chunks": 0.5757575757575758,
+            "redundant_relevant_chunks": 0.030303030303030304,
+            "retrieved": 1.878787878787879,
+            "unanswerable_mean_chunks_returned": 0.0
+          }
+        },
+        "by_category_at_5": {
+          "ambiguous": {
+            "n": 3,
+            "precision": 0.5333333333333333,
+            "recall": 0.8333333333333334,
+            "mrr": 0.8333333333333334,
+            "ndcg": 0.7688578654609097
+          },
+          "conflicting": {
+            "n": 4,
+            "precision": 0.9375,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 0.9918669958722923
+          },
+          "factual": {
+            "n": 11,
+            "precision": 0.893939393939394,
+            "recall": 1.0,
+            "mrr": 0.9545454545454546,
+            "ndcg": 0.966448159415587
+          },
+          "multi_document": {
+            "n": 4,
+            "precision": 0.9166666666666666,
+            "recall": 0.625,
+            "mrr": 1.0,
+            "ndcg": 0.7325531186412628
+          },
+          "multi_hop": {
+            "n": 4,
+            "precision": 0.875,
+            "recall": 0.7916666666666666,
+            "mrr": 1.0,
+            "ndcg": 0.7865037936697761
+          },
+          "table_numeric": {
+            "n": 7,
+            "precision": 0.6904761904761905,
+            "recall": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0
+          }
+        }
+      }
+    }
+  },
+  "generation": {
+    "status": "not_run",
+    "reason": "pass --generate/--judge; costs LLM tokens"
+  }
+}

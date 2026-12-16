@@ -1,396 +1,561 @@
-# 🧠 MultiAgent-RAG-MCP
+# AutonomIQ
 
-A hierarchical **multi-agent AI system** that lets you chat with your **PostgreSQL e-commerce database** and **uploaded documents** using natural language. Powered by LangGraph, MCP (Model Context Protocol), FAISS vector search, Groq LLMs, and a React + Recharts frontend.
+**AutonomIQ** is an agentic **PostgreSQL + RAG data analyst**. Ask a question in plain English about a **live PostgreSQL database** or your **uploaded documents** and get back a grounded, structured answer — Markdown, sortable tables, KPI cards, and charts — streamed token-by-token in the browser.
 
----
+A LangGraph supervisor routes each question to specialist agents, queries PostgreSQL through the **Model Context Protocol (MCP)** over a persistent Python↔Node session, retrieves document context from a **FAISS + BM25 hybrid index**, runs everything through **layered guardrails**, and synthesises one answer in a consistent business-intelligence report format.
 
-## 📖 Project Overview
-
-This project answers questions like:
-
-> *"Who are the top 5 customers by spending?"*  
-> *"What is the return policy mentioned in the uploaded document?"*  
-> *"Show me the revenue breakdown by product category."*
-
-The system automatically decides whether to query the **live PostgreSQL database** or **search the document knowledge base** — or both — and returns a clear, structured answer, optionally rendered as an interactive chart.
+> The project started life as `postgres-rag-mcp` and has been renamed to **AutonomIQ** across the package, API, UI, and docs.
 
 ---
 
-## 🧩 Problem Being Solved
+## Table of contents
 
-Normally, to get answers from a database or a document, a developer must:
-
-1. Write SQL queries manually
-2. Parse and read PDF/DOCX files manually
-3. Build separate tools for database vs. document search
-
-This system **unifies** all of that behind a single chat interface. You type a question in plain English and the multi-agent system handles routing, SQL generation, document retrieval, and answer synthesis automatically.
+- [What it can do](#what-it-can-do)
+- [Architecture](#architecture)
+- [Tech stack & libraries](#tech-stack--libraries)
+- [Repository structure](#repository-structure)
+- [Request lifecycle](#request-lifecycle)
+- [The latency journey](#the-latency-journey)
+  - [Where the time went](#where-the-time-went)
+  - [Every change and its impact](#every-change-and-its-impact)
+  - [Connections, pools, and reuse](#connections-pools-and-reuse)
+  - [Why SSE changed the *felt* speed](#why-sse-changed-the-felt-speed)
+  - [The 20b experiment (and why it was reverted)](#the-20b-experiment-and-why-it-was-reverted)
+- [Difficulties faced](#difficulties-faced)
+- [API](#api)
+- [Prerequisites](#prerequisites)
+- [Environment variables](#environment-variables)
+- [Run locally](#run-locally)
+- [Using documents](#using-documents)
+- [Example questions](#example-questions)
+- [Tests and builds](#tests-and-builds)
+- [Cloud deployment](#cloud-deployment)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap](#roadmap)
+- [Author](#author)
 
 ---
 
-## ✅ Implemented Features
+## What it can do
+
+> "Who are the top 5 customers by print job value?"
+>
+> "What is the total revenue by printing service? Show a comparison table."
+>
+> "What is the return policy described in the knowledge base?"
+
+The supervisor decides whether to use the database, the document knowledge base, or both, then synthesises one answer. Responses that follow the analytical report format are rendered as KPI cards, charts, and tables in the React UI.
 
 | Feature | Status |
 |---|---|
-| Multi-agent supervisor routing (LangGraph) | ✅ Implemented |
-| PostgreSQL queries via MCP (`mcp-postgres-server`) | ✅ Implemented |
-| Schema inspection (list schemas, tables, columns) | ✅ Implemented |
-| Read-only SQL query execution | ✅ Implemented |
-| Analytics & aggregation queries | ✅ Implemented |
-| Document upload (PDF, DOCX, TXT, MD) | ✅ Implemented |
-| FAISS local vector store with HuggingFace embeddings | ✅ Implemented |
-| RAG retrieval from uploaded documents | ✅ Implemented |
-| Auto-rebuild FAISS index on document upload | ✅ Implemented |
-| FastAPI REST API backend | ✅ Implemented |
-| React + Vite + TypeScript frontend | ✅ Implemented |
-| Interactive charts (Bar, Line, Pie, Area via Recharts) | ✅ Implemented |
-| Markdown table → chart auto-detection | ✅ Implemented |
-| Dark/Light mode toggle | ✅ Implemented |
-| Conversation history context (last 8 messages) | ✅ Implemented |
-| Terminal CLI mode | ✅ Implemented |
-| E-commerce PostgreSQL database (100 users, 2,530+ records) | ✅ Implemented |
+| LangGraph supervisor routing to specialist agents | ✅ |
+| PostgreSQL access through MCP (`mcp-postgres-server`) | ✅ |
+| Persistent MCP session reused across requests | ✅ |
+| Schema inspection, read-only SQL, analytics | ✅ |
+| Document upload (PDF, DOCX, TXT, MD) + automatic re-index | ✅ |
+| FAISS vector search + BM25 keyword hybrid retrieval | ✅ |
+| Optional cross-encoder reranking | ✅ |
+| Token-by-token SSE streaming with Stop / Regenerate | ✅ |
+| Layered guardrails (input, code requests, PII, SQL safety, output) | ✅ |
+| Redis cache with in-memory fallback | ✅ |
+| Full-response cache for repeated questions | ✅ |
+| Groq primary LLM + automatic Gemini fallback | ✅ |
+| Langfuse tracing | ✅ |
+| React + TypeScript + Tailwind frontend | ✅ |
+| Interactive Bar / Line / Area / Pie charts + sortable tables | ✅ |
+| Six built-in themes (3 light, 3 dark) + responsive layout | ✅ |
+| Terminal CLI mode | ✅ |
 
 ---
 
-## 🛠️ Technologies Used
-
-| Technology | Why It's Used |
-|---|---|
-| **Python 3.14** | Backend language; modern async support |
-| **FastAPI** | High-performance REST API for the chat, upload, and health endpoints |
-| **LangGraph** | Builds the multi-agent supervisor that routes questions to specialist agents |
-| **LangChain** | Provides the tool-calling framework and agent utilities |
-| **Groq + `langchain-groq`** | Cloud LLM API for fast inference (default model: `openai/gpt-oss-120b`) |
-| **MCP (`mcp-postgres-server`)** | Model Context Protocol — exposes PostgreSQL as AI-readable tools |
-| **`langchain-mcp-adapters`** | Bridges MCP tools into LangChain-compatible tool format |
-| **FAISS** | Local vector store for fast semantic document search |
-| **HuggingFace Embeddings** | `sentence-transformers/all-MiniLM-L6-v2` model, runs on CPU, free |
-| **`uv`** | Fast Python package manager and project runner |
-| **React 18** | Frontend UI framework |
-| **Vite** | Fast frontend build tool and dev server |
-| **TypeScript** | Type-safe JavaScript for the frontend |
-| **Recharts** | Charts rendered from AI-returned markdown tables |
-| **Tailwind CSS** | Utility-first CSS framework for styling |
-| **PostgreSQL (Neon)** | Cloud-hosted relational database (or any PostgreSQL instance) |
-
----
-
-## 🏗️ Architecture & Workflow
+## Architecture
 
 ```
-User Question (browser or terminal)
-         │
-         ▼
-   FastAPI /api/chat
-         │
-         ▼
-   Supervisor Agent  (LangGraph ReAct)
-   ┌──────────────────────────────────────┐
-   │  Decides which agent(s) to use:      │
-   │                                      │
-   │  ask_schema_agent   ──► Schema Agent │  → list_schemas, list_tables, describe_table
-   │  ask_query_agent    ──► Query Agent  │  → query (read-only SQL)
-   │  ask_analytics_agent ► Analytics    │  → query, list_tables, describe_table
-   │  ask_rag_agent      ──► RAG Agent   │  → search_knowledge_base (FAISS)
-   └──────────────────────────────────────┘
-         │
-         ▼
-   Final Answer → Frontend → Rendered as markdown, table, or chart
+┌──────────────────────────────────────────────────────────────────┐
+│ Browser — React 18 + Vite + Tailwind + Recharts                   │
+│  • chat shell / theme / streaming UI                              │
+│  • Markdown, KPI cards, charts, sortable tables                   │
+└───────────────────────────────┬──────────────────────────────────┘
+                                │ REST + SSE (token streaming)
+┌───────────────────────────────▼──────────────────────────────────┐
+│ FastAPI (server.py)                                               │
+│  lifespan: HF auth → Langfuse → LLM (+ warm-up) → MCP session     │
+│            → specialists → schema warm-up → supervisor            │
+│  routers: chat, documents, health                                 │
+└───────────────────────────────┬──────────────────────────────────┘
+                                │
+┌───────────────────────────────▼──────────────────────────────────┐
+│ LangGraph supervisor (create_react_agent)                         │
+│   ask_schema_agent / ask_query_agent / ask_analytics_agent        │
+│   ask_rag_agent                                                   │
+└───────────────┬───────────────────────────────┬──────────────────┘
+                │                               │
+┌───────────────▼──────────────┐  ┌─────────────▼──────────────────┐
+│ PostgreSQL via MCP           │  │ Hybrid RAG                     │
+│ persistent stdio session     │  │ FAISS + BM25 + optional        │
+│ (Python ↔ Node, one process) │  │ cross-encoder reranking        │
+└───────────────┬──────────────┘  └─────────────┬──────────────────┘
+                │                               │
+                └───────────────┬───────────────┘
+                                ▼
+              Guardrails + LLM synthesis (structured report)
+                                ▼
+                 SSE: status → token → done → [DONE]
 ```
 
-**Document Upload Flow:**
-```
-User uploads PDF/DOCX/TXT/MD
-         │
-         ▼
-   /api/upload  (FastAPI)
-         │  extracts text if DOCX
-         ▼
-   rag/documents/ (saved to disk)
-         │
-         ▼
-   load_documents() → split into 500-char chunks (100 overlap)
-         │
-         ▼
-   HuggingFace Embeddings (all-MiniLM-L6-v2)
-         │
-         ▼
-   FAISS index (.faiss_index/) saved locally
-         │
-         ▼
-   Supervisor rebuilt with fresh RAG tool
-```
+**Backend layers**
 
----
-
-## 📁 Folder Structure
-
-```
-MultiAgent-RAG-MCP/
-├── README.md                        ← You are here
-├── PROJECT_LEARNING_GUIDE.html      ← Standalone learning guide
-├── ecommerce_db.sql                 ← Root copy of DB schema + seed data
-├── start.sh                         ← One-command local startup script
-│
-├── backend/                         ← Python backend
-│   ├── pyproject.toml               ← uv project definition + dependencies
-│   ├── requirements.txt             ← pip-compatible requirements for cloud
-│   ├── ecommerce_db.sql             ← Backend copy of DB schema
-│   └── src/
-│       └── mcp_using_langchain/
-│           ├── server.py            ← FastAPI app + API endpoints
-│           ├── main.py              ← Terminal CLI chat mode
-│           ├── agents/
-│           │   ├── supervisor.py    ← LangGraph supervisor agent
-│           │   ├── database_agent.py← Schema, Query, Analytics agents
-│           │   └── rag_agent.py     ← RAG document search agent
-│           ├── mcp/
-│           │   └── postgres_client.py ← MCP client (mcp-postgres-server)
-│           └── rag/
-│               ├── loader.py        ← Loads PDF, TXT, MD files
-│               ├── embeddings.py    ← HuggingFace embedding model
-│               ├── vectorstore.py   ← FAISS create/load/save
-│               ├── retriever.py     ← Chunking + retriever setup
-│               └── documents/       ← Drop your files here for RAG
-│
-└── frontend/                        ← React frontend
-    ├── package.json                 ← Node.js dependencies
-    ├── vite.config.ts               ← Vite + proxy config
-    ├── tailwind.config.js           ← Tailwind CSS config
-    └── src/
-        ├── App.tsx                  ← Main application root
-        ├── components/
-        │   ├── ChatMessage.tsx      ← Message rendering + charts
-        │   ├── ChatInput.tsx        ← Input bar
-        │   ├── Sidebar.tsx          ← Sidebar with docs list
-        │   ├── FileUpload.tsx       ← File upload widget
-        │   ├── DynamicChart.tsx     ← Recharts chart renderer
-        │   └── DataTable.tsx        ← Table renderer
-        ├── services/
-        │   └── api.ts               ← API calls to backend
-        └── utils/
-            └── chartDetector.ts     ← Parses markdown tables → chart data
-```
-
----
-
-## 🔧 Prerequisites
-
-Install these tools before starting:
-
-| Tool | Version | Install |
+| Layer | Files | Responsibility |
 |---|---|---|
-| **Python** | 3.14+ | [python.org](https://www.python.org/downloads/) |
-| **uv** | latest | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| **Node.js** | 18+ | [nodejs.org](https://nodejs.org/) |
-| **npm** | bundled with Node.js | — |
-| **npx** | bundled with npm | — |
-| **psql** | any recent | Install PostgreSQL client |
+| App shell | `server.py` | FastAPI app, lifespan boot/shutdown, routers, startup warm-ups |
+| API | `api/routes_chat.py`, `api/routes_documents.py`, `api/routes_health.py`, `api/schemas.py` | HTTP endpoints, SSE, Pydantic models |
+| Shared runtime | `runtime.py` | Builds agents; holds live `app_state`; serialises index rebuilds |
+| Agents | `agents/supervisor.py`, `agents/database_agent.py`, `agents/rag_agent.py` | Routing and specialist tools |
+| MCP | `mcp/postgres_client.py` | Persistent Python↔Node MCP session for PostgreSQL tools |
+| RAG | `rag/loader.py`, `rag/retriever.py`, `rag/embeddings.py`, `rag/vectorstore.py` | Load, chunk, index, retrieve documents |
+| Guardrails | `guardrails/` | Input validation, code blocking, PII masking, SQL safety, output validation |
+| Cross-cutting | `llm.py`, `cache.py`, `tracing.py` | LLM failover, Redis cache, Langfuse |
+
+**Documents** live in `backend/src/autonomiq/rag/documents/`. They are split into **750-character chunks with 150-character overlap**, embedded with FastEmbed (`sentence-transformers/all-MiniLM-L6-v2`, 384-dim), and persisted to `backend/.faiss_index/`. Uploading a document rebuilds the index and supervisor off the event loop.
+
+---
+
+## Tech stack & libraries
+
+**Backend**
+
+| Area | Technology / library |
+|---|---|
+| Language | Python 3.14 (see `backend/.python-version`) |
+| Web framework | FastAPI + Uvicorn |
+| Agent orchestration | LangChain + LangGraph (`create_react_agent`) |
+| LLM gateway | LiteLLM Router (`litellm` + `langchain-litellm`) — retries, timeouts, fallback |
+| Primary LLM | Groq — `openai/gpt-oss-120b` for reasoning, `openai/gpt-oss-20b` for SQL |
+| Fallback LLM | Google Gemini — automatic failover via the LiteLLM Router |
+| Database access | `mcp-postgres-server` over **MCP** via `langchain-mcp-adapters` |
+| Embeddings | FastEmbed (`sentence-transformers/all-MiniLM-L6-v2`) |
+| Vector search | FAISS (`faiss-cpu`) |
+| Keyword search | Custom zero-dependency **BM25 Okapi** + Reciprocal Rank Fusion |
+| Reranking (optional) | FastEmbed cross-encoder (`Xenova/ms-marco-MiniLM-L-6-v2`) |
+| Cache | Redis (`redis-py`) with in-memory TTL fallback |
+| Observability | Langfuse |
+| Documents | `pypdf`, `python-docx` |
+| Config | `python-dotenv` |
+| Tests | `pytest`, `pytest-asyncio`, `httpx` |
+
+**Frontend**
+
+| Area | Technology / library |
+|---|---|
+| Framework | React 18 + TypeScript |
+| Build | Vite 6 |
+| Styling | Tailwind CSS 3 + `@tailwindcss/typography` |
+| Theming | CSS custom-property design tokens, two themes (`paper`, `ink`); IBM Plex Sans and Newsreader are self-hosted via Fontsource |
+| Charts | Recharts (lazy-loaded, theme-aware palette) |
+| Markdown | `react-markdown` + `remark-gfm` |
+| Icons | `lucide-react` |
+| Utilities | `clsx`, `tailwind-merge` |
+
+---
+
+## Repository structure
+
+```text
+autonomiq/
+├── README.md                       # This file
+├── ARCHITECTURE.md                 # Deeper design notes and invariants
+├── start.sh                        # Starts backend + frontend together
+├── .env.example                    # Root env template
+├── backend/
+│   ├── pyproject.toml              # uv project, console scripts, pytest config
+│   ├── requirements.txt            # pip-compatible deployment requirements
+│   ├── .python-version
+│   ├── .env.example                # Backend env template
+│   ├── tests/
+│   │   └── test_mcp_startup.py     # MCP session timeout/lifecycle tests
+│   └── src/autonomiq/
+│       ├── server.py               # FastAPI entry point + lifespan warm-ups
+│       ├── main.py                 # Terminal CLI
+│       ├── runtime.py              # Shared agent wiring/state
+│       ├── llm.py                  # Groq primary + Gemini fallback + fast LLM
+│       ├── cache.py                # Redis cache (SQL/RAG/embeddings/responses)
+│       ├── tracing.py              # Langfuse helpers
+│       ├── api/
+│       │   ├── routes_chat.py      # /api/chat, /api/chat/stream (SSE)
+│       │   ├── routes_documents.py # /api/documents, /api/upload
+│       │   ├── routes_health.py    # /api/health
+│       │   └── schemas.py          # Pydantic request/response models
+│       ├── agents/
+│       │   ├── supervisor.py       # Routing + report-format prompt
+│       │   ├── database_agent.py   # Schema / query / analytics tools
+│       │   └── rag_agent.py        # Knowledge-base tool
+│       ├── guardrails/             # Input, code, PII, SQL, output guards
+│       ├── mcp/
+│       │   └── postgres_client.py  # Persistent MCP stdio session
+│       └── rag/
+│           ├── loader.py           # PDF/DOCX/TXT/MD loading
+│           ├── retriever.py        # FAISS + BM25 hybrid (+ rerank)
+│           ├── embeddings.py       # Cached FastEmbed embeddings
+│           ├── vectorstore.py      # FAISS create/load/save
+│           └── documents/          # Knowledge-base source files
+└── frontend/
+    ├── package.json                # autonomiq-frontend
+    ├── vite.config.ts              # Dev proxy + vendor chunk splitting
+    ├── tailwind.config.js
+    ├── index.html                  # AutonomIQ title/meta
+    └── src/
+        ├── App.tsx                 # Chat shell, streaming, theme, rAF batching
+        ├── theme.ts                # Theme definitions + persistence helpers
+        ├── index.css               # Design tokens and per-theme palettes
+        ├── services/api.ts         # REST + SSE client
+        ├── components/             # Chat, sidebar, upload, charts, tables
+        └── utils/                  # Report/chart/number parsing helpers
+```
+
+Runtime artifacts (not committed): `backend/.faiss_index/`, `node_modules/`, `.venv/`, `dist/`, `.env`.
+
+---
+
+## Request lifecycle
+
+1. **Input guardrails** — type/length validation → code-request blocking → sensitive-intent check.
+2. **Response cache lookup** — if this exact conversation prefix was answered in the last `CACHE_RESPONSE_TTL` seconds, replay it instantly (no LLM, no DB).
+3. **Supervisor** — a LangGraph ReAct agent reads the question (plus trimmed history) and picks one specialist.
+4. **Specialist** — `ask_schema_agent`, `ask_query_agent`, `ask_analytics_agent`, or `ask_rag_agent`.
+   - Database tools first check the **SQL result cache**. On a miss they load the cached live schema, ask the **fast LLM** for one read-only `SELECT`/`WITH`, validate it, run it through the persistent MCP session, PII-sanitise the rows, and cache the result.
+   - The RAG tool embeds the query (cached), retrieves chunks via FAISS + BM25 fusion (cached), and optionally reranks.
+5. **Synthesis** — the supervisor (primary model) writes the structured report: Executive Summary → Key Metrics → Data Table → Analytical Insights.
+6. **Output guardrail buffer** — validated 20–90 character chunks are emitted; a violation stops the stream.
+7. **SSE delivery** — `status` → `token`* → `done` → `[DONE]`. Langfuse flushes in the background.
+
+---
+
+## The latency journey
+
+This is the part most projects don't document: **how response time was reduced, change by change, and what each change actually bought.** All numbers are end-to-end wall-clock for a question that runs one database specialist and one synthesis pass (local dev, Groq, warm backend).
+
+### Where the time went
+
+The original architecture paid for the same expensive setup **on every request**:
+
+- Spawned a fresh `npx mcp-postgres-server` **Node subprocess** and re-did the MCP handshake for every query.
+- Re-created LLM clients and re-ran TLS/DNS handshakes.
+- Waited for the **entire** answer to finish before sending anything, so the user stared at a spinner.
+- Re-introspected the database schema (list tables → describe each table, sequentially).
+- Re-generated SQL and re-ran the query even for questions asked seconds earlier.
+- Sent the full conversation history every turn.
+
+### Before / after at a glance
+
+| Metric | Original | After first optimization | Final (safe tier) |
+|---|---|---|---|
+| Novel DB question — total | **6.76 s** | 2.31 s | **2.35–2.65 s** |
+| Novel DB question — time to first token (TTFT) | **3.14 s** | ~1.4 s | **~1.0–2.3 s** |
+| Repeat of the same question | **2.84 s** | 1.97 s | **0.08 s** ⚡ |
+| Answer grounding | — | — | DB `$510,438.50` = app `$510,438.50` ✅ |
+
+> Repeat latency collapsed by ~**35×** and perceived latency (TTFT) dropped by roughly **half to two-thirds**, while novel-question time fell by ~**60–65%** — with accuracy preserved.
+
+### Every change and its impact
+
+| # | Change | What it removes | Approx. impact |
+|---|---|---|---|
+| 1 | **Persistent MCP stdio session** (Python↔Node) | Per-request `npx` spawn + MCP handshake | **~1–2 s** per query (biggest single win) |
+| 2 | **Server-Sent Events streaming** | Waiting for the full answer before rendering | TTFT **3.1 s → ~1.0–2.3 s** (felt speed) |
+| 3 | **Redis SQL result cache** (10 min TTL) | Re-generating SQL + re-querying for repeats | **~1.6 s** per cached query |
+| 4 | **Full-response cache** (120 s TTL) | Entire pipeline for identical repeats | repeats **2.8 s → 0.08 s** |
+| 5 | **Fast model for SQL generation** (`gpt-oss-20b`) | Slow generation of short SQL | **~0.3–0.6 s** per new query |
+| 6 | **`reasoning_effort=low` + `temperature=0`** | Excess model reasoning / sampling | Faster TTFT, deterministic output |
+| 7 | **Schema warm-up at startup + cached summary** | First-query schema introspection | **~0.5–1 s** on the first query |
+| 8 | **Parallel `describe_table`** (`asyncio.gather`) | Sequential per-table introspection | proportional to table count |
+| 9 | **Connection warm-up at startup** (Groq TLS/DNS) | One-time handshake on first user turn | **~0.05–0.1 s** (first request only) |
+| 10 | **History trimming** (keep 8 messages) | Growing prefill context per turn | **~0.1–0.2 s** on long chats |
+| 11 | **Lazy Recharts chunk + rAF token batching** | Chart JS on first paint; a render per token | Smoother, snappier UI |
+
+### Connections, pools, and reuse
+
+The single biggest structural win was **reusing connections instead of rebuilding them**:
+
+- **MCP persistent session (Python ↔ Node).** `mcp/postgres_client.py` opens one `npx -y mcp-postgres-server` process at startup over stdio and keeps it alive for the whole app lifespan (`open_postgres_session`). Previously every request started a Node process and repeated the MCP handshake; now that cost is paid **once at boot**. This is the app's equivalent of a connection pool — a long-lived transport reused by every query. `MCP_STARTUP_TIMEOUT` (default 60 s) protects against a hung handshake blocking startup.
+- **One Redis client (singleton).** `cache_manager` connects once (with 3 s socket timeouts) and is shared process-wide, so cache hits are sub-millisecond and don't reconnect per request.
+- **Reused LLM clients.** The LiteLLM Router is instantiated once at startup (primary + fast), keeping the underlying HTTP connection alive instead of rebuilding it each turn.
+- **Startup warm-ups.** The lifespan fires a tiny LLM call to warm DNS/TLS, and invokes the schema tool once to populate the live schema summary before real traffic arrives.
+- **FastEmbed embeddings are cached** (24 h), so repeated/similar queries skip CPU inference.
+- **SSE keeps one HTTP response open** and pushes frames as they're produced, avoiding polling and request churn.
+
+### Why SSE changed the *felt* speed
+
+SSE (Server-Sent Events) didn't make the model finish sooner — it made the **answer appear sooner**. Instead of blocking until the whole report was ready, the backend streams `status` events (e.g. *"Querying PostgreSQL database…"*) and then `token` frames as the supervisor writes. The backend sets `Cache-Control: no-cache`, `Connection: keep-alive`, and `X-Accel-Buffering: no` so proxies don't buffer the stream, and polls for client disconnects at most every 250 ms so a closed tab stops work promptly. The streamed text still passes through the streaming guardrail buffer (20–90 char chunks, 32 char overlap) before emission, so safety is preserved.
+
+### The 20b experiment (and why it was reverted)
+
+Using `gpt-oss-20b` for **everything** (routing + synthesis + SQL) was tempting: cached queries dropped to **~1.4 s** and novel ones to **~2.7 s**. But quality testing found it **fabricated business numbers**. Asked for the average print-job amount, it reported:
+
+> 1,200 jobs, std dev 1,100, max $12,000, +8% YoY
+
+The real database says **200 jobs, std dev 1,187.26, max $3,451.50**. `gpt-oss-120b` answered the same question correctly and grounded. So the final config keeps:
+
+- **`GROQ_MODEL=openai/gpt-oss-120b`** → routing + final synthesis (accuracy-critical)
+- **`GROQ_FAST_MODEL=openai/gpt-oss-20b`** → SQL generation only (short, constrained output)
+
+Speed was recovered through caching, trimming, warm-ups, and streaming instead of a weaker synthesis model. For a BI tool, a fast wrong number is worse than a slightly slower right one.
+
+> A related correctness bug was found and fixed here: PostgreSQL returns `AVG(...)` as `2552.1900000000000000`, and the credit-card regex was masking the 16-digit fractional part as **`2552.[REDACTED_CREDIT_CARD]`**. `CREDIT_CARD_REGEX`/`PHONE_REGEX` now ignore decimal fractional parts, so money renders correctly while real cards/phones/emails are still redacted.
+
+---
+
+## Difficulties faced
+
+- **Subprocess environment corruption on Render.** Render injects `RENDER_*` variables and values containing `${...}` that broke the Node subprocess. Fixed by sanitising the environment passed to `npx` (drop `RENDER_*`, drop values with `${`).
+- **Cold-start MCP handshake timeouts.** On free-tier cold starts the MCP handshake sometimes exceeded the timeout; raised `MCP_STARTUP_TIMEOUT` to 60 s and added clear lifespan logging.
+- **Memory limits: PyTorch → FastEmbed.** Swapping the embedding backend to FastEmbed kept the app within Render's free-tier memory.
+- **Groq rate limits (OTPM).** Capped `GROQ_MAX_TOKENS` and enabled `reasoning_effort=low` to stay within token-per-minute budgets without truncating reports.
+- **Streaming + guardrails.** You can't retract tokens already sent, so the output guardrail must buffer and validate in small chunks. This adds a little latency but bounds the risk; the buffer is tuned to 20/90/32 (min/max/overlap).
+- **Stale caches after a code fix.** Once a bad SQL result was cached, restarting didn't help — the fix required explicitly clearing `sql:*` and `resp:*` keys. Lesson: cache invalidation is a first-class concern.
+- **Weak model = confident fabrication.** The 20b experiment looked great on latency and terrible on truth; caught only by checking answers against the database directly.
+- **Rename mechanics.** `uv_build` requires the distribution name to match the `src/` package directory, so the rename to `autonomiq` needed a fresh `uv lock`/`uv sync`. The saved FAISS index also embeds old document source paths in its metadata (display-only; the index still loads).
+- **Tracing must never block.** Langfuse flushes are pushed to the background so observability never sits on the hot path.
+
+---
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Backend, MCP, and supervisor readiness |
+| `POST` | `/api/chat` | Single JSON answer |
+| `POST` | `/api/chat/stream` | SSE stream: `status`, `token`, `error`, `done` events |
+| `GET` | `/api/documents` | List indexed files |
+| `POST` | `/api/upload` | Upload and index a PDF/DOCX/TXT/MD file |
+
+`POST /api/chat` accepts:
+
+```json
+{
+  "message": "Revenue by service",
+  "history": [{ "role": "user", "content": "..." }],
+  "session_id": "optional-trace-session",
+  "user_id": "optional-trace-user",
+  "tags": ["optional-trace-tag"]
+}
+```
+
+SSE stream shape:
+
+```text
+data: {"type": "status", "message": "Querying PostgreSQL database..."}
+data: {"type": "token", "content": "Revenue "}
+data: {"type": "token", "content": "grew ..."}
+data: {"type": "done"}
+data: [DONE]
+```
+
+---
+
+## Prerequisites
+
+| Tool | Version |
+|---|---|
+| Python | 3.14+ (see `backend/.python-version`) |
+| [`uv`](https://docs.astral.sh/uv/) | latest |
+| Node.js | 18+ |
+| npm / npx | bundled with Node.js |
+| PostgreSQL client (`psql`) | any recent version (optional, for inspection) |
 
 You also need:
-- A **Groq API key** — get it free at [console.groq.com](https://console.groq.com)
-- A **PostgreSQL database URL** — Neon (free tier), Supabase, or local PostgreSQL
+- A PostgreSQL database URL (Neon, Supabase, or local PostgreSQL)
+- A **Groq API key** (primary LLM)
+- Optionally a **Gemini API key** for automatic fallback when Groq fails or is rate-limited
 
 ---
 
-## ⚙️ Environment Variable Setup
+## Environment variables
 
-### Backend — create `backend/.env`
+Create a `.env` in the repository root (or in `backend/`). The backend loads `.env` automatically. **Never commit it.**
 
 ```env
-# Required: Groq LLM API key
-GROQ_API_KEY=your_groq_api_key_here
+# LLM — at least one provider is required
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b        # routing + final synthesis (accuracy)
+GROQ_MAX_TOKENS=500
+GROQ_FAST_MODEL=openai/gpt-oss-20b    # SQL generation only (speed)
+GROQ_REASONING_EFFORT=low
+GROQ_TEMPERATURE=0
 
-# Optional: Groq model name (default shown below)
-GROQ_MODEL=openai/gpt-oss-120b
+# Optional automatic fallback when Groq is unavailable
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
 
-# Required: PostgreSQL connection string
-DATABASE_URL=postgresql://user:password@host:port/dbname
-
-# Optional: Allow write SQL (default false — keep false for safety)
+# Database
+DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
 PG_ALLOW_WRITE=false
 
-# Optional: Force FAISS index rebuild on startup
-REBUILD_VECTORSTORE=false
+# RAG
+HF_TOKEN=your_huggingface_token          # optional; helps model downloads
+REBUILD_VECTORSTORE=false                # CLI only: rebuild the FAISS index on CLI startup
+RETRIEVAL_MODE=hybrid                    # faiss | hybrid | hybrid_rerank
+MCP_STARTUP_TIMEOUT=60
 
-# Optional: Backend port (default 8001)
+# Redis cache (optional; falls back to in-memory)
+REDIS_URL=redis://default:password@host:port
+CACHE_SQL_TTL=600
+CACHE_RAG_TTL=3600
+CACHE_EMBEDDING_TTL=86400
+
+# Latency / caching tuning (defaults shown)
+CACHE_RESPONSE_TTL=120                   # repeat-question cache TTL (0 disables)
+CHAT_HISTORY_MAX_MESSAGES=8              # keep only the most recent N history turns
+WARM_LLM_ON_STARTUP=true                 # warm provider TLS/DNS at startup
+
+# Langfuse tracing (optional)
+LANGFUSE_SECRET_KEY=...
+LANGFUSE_PUBLIC_KEY=...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com
+LANGFUSE_HOST=https://cloud.langfuse.com
+
+# Server
 PORT=8001
+MAX_QUERY_LENGTH=2000
 ```
 
-> **Never commit your `.env` file.** It is listed in `.gitignore`.
+> `GROQ_MODEL` falls back to `qwen/qwen3.8-27b` in code, while `.env.example` uses `openai/gpt-oss-120b`. Set it explicitly to a model your Groq account can access.
 
-### Frontend — create `frontend/.env` (optional for local dev)
+Frontend (optional, only when not using the Vite proxy):
 
 ```env
-# Backend URL — only needed if not using Vite proxy (e.g. for cloud deployment)
 VITE_API_URL=http://localhost:8001
 ```
 
-For **local development**, the Vite proxy in `vite.config.ts` automatically forwards `/api` requests to `http://localhost:8001`, so you do not need `VITE_API_URL` locally.
-
 ---
 
-## 🗄️ PostgreSQL Setup
+## Run locally
 
-### Seed the database (100 users, 2,530+ records, 11 tables)
-
-Run this command once to populate your PostgreSQL instance:
-
-```bash
-psql "$DATABASE_URL" -f ecommerce_db.sql
-```
-
-Replace `$DATABASE_URL` with your actual connection string if not set as an environment variable, for example:
-
-```bash
-psql "postgresql://user:password@host:5432/dbname" -f ecommerce_db.sql
-```
-
-The script creates these tables: `users`, `addresses`, `categories`, `products`, `carts`, `cart_items`, `orders`, `order_items`, `payments`, `shipments`, `reviews`.
-
----
-
-## 🚀 Running Locally
-
-### Option A — One command (recommended)
+### One command
 
 ```bash
 ./start.sh
 ```
 
-This starts:
-- **Backend** at `http://localhost:8001`
-- **Frontend** at `http://localhost:5173`
+Backend: `http://localhost:8001` · Frontend: `http://localhost:5173`. Press `Ctrl+C` to stop both.
 
-Press `Ctrl + C` to stop both.
+### Separate terminals
 
-### Option B — Two separate terminals
-
-**Terminal 1 — Backend:**
 ```bash
 cd backend
-uv run mcp-server
+uv sync
+uv run autonomiq-server     # FastAPI on :8001  (mcp-server remains a compatibility alias)
 ```
 
-**Terminal 2 — Frontend:**
 ```bash
 cd frontend
-npm install        # First time only
-npm run dev
+npm install                 # first time only
+npm run dev                 # Vite on :5173
 ```
 
-Then open your browser at: **http://localhost:5173**
-
-### Option C — Terminal CLI (no browser)
+### Terminal CLI
 
 ```bash
 cd backend
-uv run python -m mcp_using_langchain.main
+uv run python -m autonomiq.main
 ```
 
-This starts an interactive terminal where you type questions and get answers directly.
+---
+
+## Using documents
+
+1. Open the app and expand the sidebar.
+2. Drop a `.pdf`, `.docx`, `.txt`, or `.md` file onto the upload card, or click it to browse.
+3. Wait for “uploaded and indexed successfully”; the FAISS index and supervisor rebuild automatically and both the RAG and response caches are invalidated.
+4. Ask questions about the document content.
+
+You can also place files directly in `backend/src/autonomiq/rag/documents/`. Then either upload through the UI or rebuild the index by deleting `backend/.faiss_index/` and restarting the backend (the CLI can also rebuild with `REBUILD_VECTORSTORE=true`).
 
 ---
 
-## 📄 How to Upload Documents and Ask Questions
+## Example questions
 
-### Upload via the web interface
+**Database / analytics**
+- Who are the top 5 customers by total print job value? Show name and amount.
+- What is the total revenue and job item count per printing service? Show a table.
+- What is the distribution of print jobs by status?
+- Which materials are below their reorder level?
+- What is the average job value by month?
 
-1. Open **http://localhost:5173**
-2. Click the **sidebar** (top-left ☰ on mobile)
-3. Find the **Upload Document** section
-4. Select a `.pdf`, `.docx`, `.txt`, or `.md` file
-5. Wait for the confirmation message: *"File uploaded and indexed successfully"*
-6. Ask questions in the chat about the document content
+**Schema**
+- What tables exist?
+- Describe the `print_jobs` table.
+- Which columns does `customers` have?
 
-### Drop files directly
+**Documents**
+- What business rules are defined in the knowledge base?
+- Summarise the return policy.
+- What does the database schema document say about `payments`?
 
-You can also drop files directly into:
+---
+
+## Tests and builds
+
+```bash
+# Backend
+cd backend
+uv run pytest -q
+
+# Frontend type-check + production build
+cd frontend
+npm run build
 ```
-backend/src/mcp_using_langchain/rag/documents/
-```
-Then restart the backend with `REBUILD_VECTORSTORE=true` in your `.env`.
 
 ---
 
-## 💬 Example Questions
+## Cloud deployment
 
-**Database questions:**
-- `Who are the top 5 customers with the highest total spending? Show their names, email, and amount.`
-- `What is the total revenue and order item count for each product category? Display as a comparison table.`
-- `What is the distribution of orders by their status? Provide a breakdown table.`
-- `List all products in the Electronics category with their price and stock.`
-- `Show me all orders placed in November 2026 with their status.`
-- `Which product has the highest average rating?`
+**Backend** (Render, Railway, Fly.io, …)
+- Root directory: `backend`
+- Build: `pip install -r requirements.txt`
+- Start: `uvicorn autonomiq.server:app --host 0.0.0.0 --port $PORT`
+- Env: `GROQ_API_KEY`, `DATABASE_URL`, `PG_ALLOW_WRITE` (keep `false`), plus optional Gemini / Redis / Langfuse variables
+- The runtime image must include **Node.js and `npx`** (the MCP server is `npx -y mcp-postgres-server`)
 
-**Schema questions:**
-- `What tables exist in this database?`
-- `Describe the structure of the orders table.`
-- `What columns does the users table have?`
-
-**Document questions:**
-- `What business rules are defined in the knowledge base documents?`
-- `What is the return policy?`
-- `Summarize the database schema document.`
+**Frontend** (Vercel, Netlify, Cloudflare Pages)
+- Root directory: `frontend`
+- Framework: Vite
+- Build: `npm run build`
+- Output: `dist`
+- Env: `VITE_API_URL=https://your-backend.example.com`
 
 ---
 
-## ☁️ Cloud Deployment
+## Troubleshooting
 
-### Deploy Backend (Render, Railway, Fly.io, etc.)
-
-- **Root Directory**: `backend`
-- **Build Command**: `pip install -r requirements.txt`
-- **Start Command**: `uvicorn mcp_using_langchain.server:app --host 0.0.0.0 --port $PORT`
-- **Environment Variables**: `GROQ_API_KEY`, `GROQ_MODEL`, `DATABASE_URL`, `PG_ALLOW_WRITE`
-
-### Deploy Frontend (Vercel, Netlify, Cloudflare Pages)
-
-- **Root Directory**: `frontend`
-- **Framework Preset**: `Vite`
-- **Build Command**: `npm run build`
-- **Output Directory**: `dist`
-- **Environment Variables**: `VITE_API_URL=https://your-backend-url.com`
-
----
-
-## 🐛 Common Errors & Troubleshooting
-
-| Error | Cause | Fix |
+| Symptom | Likely cause | Fix |
 |---|---|---|
-| `GROQ_API_KEY is missing from environment` | `.env` not found or empty | Create `backend/.env` with your Groq key |
-| `DATABASE_URL is missing from .env` | PostgreSQL URL not set | Add `DATABASE_URL=postgresql://...` to `backend/.env` |
-| `No documents found inside rag/documents/` | No files in the RAG folder | Add at least one `.txt`, `.pdf`, or `.md` file to `backend/src/mcp_using_langchain/rag/documents/` |
-| `No PostgreSQL MCP tools found` | MCP server failed to start | Ensure `npx` is in your PATH; run `npx -y mcp-postgres-server` manually to test |
-| `FAISS index does not exist. Build it first.` | No FAISS index built yet | Set `REBUILD_VECTORSTORE=true` in `.env` or upload a document via the UI |
-| `Port 8001 already in use` | Another process on port 8001 | Change `PORT=8002` in `.env`, or kill the other process |
-| Backend shows `503 Supervisor not initialized` | Agents not ready yet | Backend is still starting; wait a moment and retry |
-| Frontend shows `Backend connection warning` | Backend not running | Start the backend first with `uv run mcp-server` |
-| `npx: command not found` | Node.js/npm not installed | Install Node.js from [nodejs.org](https://nodejs.org) |
-| Vite proxy error in frontend | Backend not running | Ensure `cd backend && uv run mcp-server` is running before starting frontend |
+| `Neither GROQ_API_KEY nor GEMINI_API_KEY ...` | No LLM key loaded | Add a key to `.env` |
+| `DATABASE_URL is missing from .env` | Database URL not set | Add `DATABASE_URL=...` |
+| `PostgreSQL MCP startup timed out` | `npx`/`mcp-postgres-server` could not start | Check Node.js; run `npx -y mcp-postgres-server` manually; raise `MCP_STARTUP_TIMEOUT` |
+| `No documents found inside rag/documents/` | Empty knowledge base | Upload a document or add a file and rebuild |
+| `503 Supervisor not initialized` | Startup still in progress or failed | Wait, then check backend logs |
+| Redis warnings | `REDIS_URL` missing or unreachable | Safe to ignore; the app uses in-memory cache |
+| Stale/incorrect cached answer | Cached before a code/data fix | Clear `sql:*` / `resp:*` in Redis, lower `CACHE_RESPONSE_TTL`, or restart |
+| Port 8001 in use | Another process is bound | Set `PORT=8002` or stop the other process |
+| Frontend cannot reach the API | Backend not running or wrong URL | Start the backend, or set `VITE_API_URL` |
 
 ---
 
-## 🔮 Future Improvements
+## Roadmap
 
-These features are **not yet implemented** and are planned for future versions:
-
-- [ ] **User authentication** — login/logout, user sessions
-- [ ] **Write operations** — ability to INSERT/UPDATE/DELETE via chat (with confirmation)
-- [ ] **Multi-database support** — switch between multiple database connections
-- [ ] **Persistent conversation history** — save and resume chat sessions
-- [ ] **Cloud vector store** — replace local FAISS with pgvector (PostgreSQL extension) or Pinecone
-- [ ] **Streaming responses** — show LLM output word by word (like ChatGPT)
-- [ ] **Agent memory** — remember context across separate chat sessions
-- [ ] **More chart types** — scatter plots, heatmaps, combined charts
-- [ ] **Export functionality** — download query results as CSV or PDF
-- [ ] **Role-based access** — admin vs. read-only user permissions
-- [ ] **Docker support** — containerized deployment with `docker-compose`
-- [ ] **More LLM providers** — OpenAI, Anthropic, local models via Ollama
+- [ ] Authentication and per-user sessions
+- [ ] Write operations with explicit confirmation
+- [ ] Multiple database connections
+- [ ] Persistent conversation history
+- [ ] pgvector as a cloud vector store
+- [ ] CSV / PDF export
+- [ ] Docker and `docker-compose`
+- [ ] Additional LLM providers
+- [ ] Semantic / fuzzy response cache (beyond exact-match)
 
 ---
 
-## 👨‍💻 Author
+## Author
 
-**Bhuvana Venkata Chandu**  
+**Bhuvana Venkata Chandu**
 GitHub: [Bhuvanavenkatachandu/MultiAgent-RAG-MCP](https://github.com/Bhuvanavenkatachandu/MultiAgent-RAG-MCP)

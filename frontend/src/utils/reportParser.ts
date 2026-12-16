@@ -1,3 +1,5 @@
+import { formatRupees, parseNumericValue } from './numbers';
+
 export interface ParsedTableData {
   headers: string[];
   rows: Record<string, any>[];
@@ -53,16 +55,6 @@ export interface AnalyticalReport {
   isStructuredReport: boolean;
   isEmptyResult: boolean;
   rawMarkdown: string;
-}
-
-/**
- * Strips common currencies, commas, and percentage signs to parse clean numbers.
- */
-function parseNumericValue(val: string): number | null {
-  if (!val || typeof val !== 'string') return null;
-  const cleaned = val.replace(/[$€£₹,]/g, '').replace(/%/g, '').trim();
-  if (cleaned === '' || isNaN(Number(cleaned))) return null;
-  return Number(cleaned);
 }
 
 /**
@@ -312,7 +304,7 @@ function deriveMetricsFromTable(table: ParsedTableData): MetricCardItem[] {
   }
 
   if (primaryNumericCol) {
-    const isCurrency = table.rows.some((r) => String(r[primaryNumericCol!]).includes('$'));
+    const isCurrency = table.rows.some((r) => String(r[primaryNumericCol!]).includes('$') || String(r[primaryNumericCol!]).includes('₹'));
     const isPercent = table.rows.some((r) => String(r[primaryNumericCol!]).includes('%'));
     let sum = 0, maxVal = -Infinity, maxRow: Record<string, any> | null = null;
 
@@ -330,7 +322,7 @@ function deriveMetricsFromTable(table: ParsedTableData): MetricCardItem[] {
     const isSumMeaningful = !/id|year|rate/i.test(primaryNumericCol);
     if (isSumMeaningful && sum > 0) {
       const formattedTotal = isCurrency
-        ? `$${sum.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        ? formatRupees(sum)
         : isPercent
         ? `${sum.toFixed(1)}%`
         : sum.toLocaleString();
@@ -349,7 +341,7 @@ function deriveMetricsFromTable(table: ParsedTableData): MetricCardItem[] {
         metrics.push({
           label: `Top by ${primaryNumericCol.replace(/_/g, ' ')}`,
           value: topEntity,
-          context: isCurrency ? `$${maxVal.toLocaleString()}` : `${maxVal.toLocaleString()}`,
+          context: isCurrency ? `₹${maxVal.toLocaleString('en-IN')}` : `${maxVal.toLocaleString()}`,
           trend: 'up',
         });
       }

@@ -1,0 +1,5 @@
+# Evaluation-only dependencies. NOT used by production (Render installs backend/requirements.txt).
+# Create an isolated environment so production pins are never touched:
+#   uv venv .venv-eval --python 3.14
+#   uv pip install --python .venv-eval/bin/python -r requirements.txt -r eval/requirements-eval.txt
+ragas>=0.3

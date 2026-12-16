@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from mcp_using_langchain.mcp.postgres_client import open_postgres_session
+from autonomiq.mcp.postgres_client import open_postgres_session
 
 
 @pytest.mark.asyncio
@@ -44,7 +44,7 @@ async def test_open_postgres_session_succeeds_and_closes():
     fake_tool.name = "query"
 
     with patch(
-        "mcp_using_langchain.mcp.postgres_client.load_mcp_tools",
+        "autonomiq.mcp.postgres_client.load_mcp_tools",
         new=AsyncMock(return_value=[fake_tool]),
     ):
         async with open_postgres_session(client=mock_client, startup_timeout=1.0) as (

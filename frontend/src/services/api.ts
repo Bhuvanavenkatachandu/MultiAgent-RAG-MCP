@@ -10,9 +10,10 @@ export interface ChatMessageItem {
   content: string;
 }
 
-export interface ChatResponse {
-  response: string;
-  role: string;
+export interface StreamHandlers {
+  onToken: (token: string) => void;
+  onStatus?: (status: string) => void;
+  signal?: AbortSignal;
 }
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -30,7 +31,9 @@ export async function fetchDocuments(): Promise<DocumentItem[]> {
   return data.documents || [];
 }
 
-export async function uploadDocument(file: File): Promise<{ filename: string; status: string; message: string }> {
+export async function uploadDocument(
+  file: File
+): Promise<{ filename: string; status: string; message: string }> {
   const formData = new FormData();
   formData.append('file', file);
 
@@ -47,35 +50,28 @@ export async function uploadDocument(file: File): Promise<{ filename: string; st
   return res.json();
 }
 
-export async function sendChatMessage(
-  message: string,
-  history: ChatMessageItem[] = []
-): Promise<string> {
-  const res = await fetch(`${API_BASE}/api/chat`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      message,
-      history: history.slice(-8), // Send recent context for follow-ups
-    }),
-  });
+function parseSseEvent(rawEvent: string): any | null {
+  // An SSE event can contain multiple `data:` lines; join them.
+  const dataLines = rawEvent
+    .split('\n')
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => line.replace(/^data:\s?/, ''));
 
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: 'Chat request failed' }));
-    throw new Error(err.detail || 'Chat request failed');
+  if (dataLines.length === 0) return null;
+  const dataStr = dataLines.join('\n').trim();
+  if (!dataStr || dataStr === '[DONE]') return null;
+
+  try {
+    return JSON.parse(dataStr);
+  } catch {
+    return null;
   }
-
-  const data: ChatResponse = await res.json();
-  return data.response;
 }
 
 export async function sendChatMessageStream(
   message: string,
   history: ChatMessageItem[] = [],
-  onToken: (token: string) => void,
-  onStatus?: (status: string) => void
+  handlers: StreamHandlers
 ): Promise<string> {
   const res = await fetch(`${API_BASE}/api/chat/stream`, {
     method: 'POST',
@@ -86,6 +82,7 @@ export async function sendChatMessageStream(
       message,
       history: history.slice(-8),
     }),
+    signal: handlers.signal,
   });
 
   if (!res.ok) {
@@ -100,36 +97,33 @@ export async function sendChatMessageStream(
   let buffer = '';
   let fullText = '';
 
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
 
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split('\n');
-    buffer = lines.pop() || '';
+      buffer += decoder.decode(value, { stream: true });
 
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed || !trimmed.startsWith('data:')) continue;
-      const dataStr = trimmed.replace(/^data:\s*/, '').trim();
-      if (dataStr === '[DONE]') continue;
+      // SSE events are separated by a blank line.
+      const events = buffer.split('\n\n');
+      buffer = events.pop() || '';
 
-      try {
-        const payload = JSON.parse(dataStr);
+      for (const rawEvent of events) {
+        const payload = parseSseEvent(rawEvent);
+        if (!payload) continue;
+
         if (payload.type === 'token' && payload.content) {
           fullText += payload.content;
-          onToken(payload.content);
-        } else if (payload.type === 'status' && payload.message && onStatus) {
-          onStatus(payload.message);
+          handlers.onToken(payload.content);
+        } else if (payload.type === 'status' && payload.message && handlers.onStatus) {
+          handlers.onStatus(payload.message);
         } else if (payload.type === 'error' && payload.message) {
           throw new Error(payload.message);
         }
-      } catch (e: any) {
-        if (dataStr.includes('"type":"error"') || dataStr.includes('"type": "error"')) {
-          throw e;
-        }
       }
     }
+  } finally {
+    reader.releaseLock();
   }
 
   return fullText;

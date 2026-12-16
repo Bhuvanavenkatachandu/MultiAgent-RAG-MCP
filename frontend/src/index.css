@@ -2,27 +2,192 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   AutonomIQ design tokens: "press proof"
+   canvas   = the press bed around the work
+   surface  = the sheet being proofed
+   accent   = a single spot colour (reflex blue on paper)
+   danger   = the proofreader's red pen, used for errors only
+   Components reference these tokens only (bg-surface, text-fg-muted, ...).
+   ========================================================================== */
+
+:root,
+[data-theme='paper'] {
+  color-scheme: light;
+  --canvas: 234 235 231;
+  --surface: 253 253 251;
+  --surface-2: 245 245 242;
+  --elevated: 255 255 255;
+  --line: 218 219 213;
+  --fg: 20 24 38;
+  --fg-muted: 78 84 100;
+  --fg-subtle: 104 110 124;
+  --accent: 30 48 170;
+  --accent-strong: 20 34 135;
+  --accent-soft: 232 235 250;
+  --accent-fg: 255 255 255;
+  --danger: 190 48 30;
+  --danger-soft: 250 234 230;
+  --ok: 24 120 84;
+  --warn: 150 98 8;
+  /* Chart inks: reflex blue, proof red, process green, ochre, cyan, magenta, ink grey, periwinkle */
+  --chart-1: #1e30aa;
+  --chart-2: #c4412b;
+  --chart-3: #1f8a70;
+  --chart-4: #c9962b;
+  --chart-5: #2a8aa8;
+  --chart-6: #a8497a;
+  --chart-7: #4a5063;
+  --chart-8: #7787c9;
+}
+
+[data-theme='ink'] {
+  color-scheme: dark;
+  --canvas: 11 13 20;
+  --surface: 19 22 32;
+  --surface-2: 26 30 43;
+  --elevated: 31 35 50;
+  --line: 44 49 66;
+  --fg: 232 234 241;
+  --fg-muted: 162 168 186;
+  --fg-subtle: 130 136 154;
+  --accent: 134 153 255;
+  --accent-strong: 164 179 255;
+  --accent-soft: 30 36 74;
+  --accent-fg: 11 13 20;
+  --danger: 255 128 106;
+  --danger-soft: 58 28 24;
+  --ok: 96 204 154;
+  --warn: 232 184 84;
+  --chart-1: #8699ff;
+  --chart-2: #ff8068;
+  --chart-3: #4fc7a2;
+  --chart-4: #e8b954;
+  --chart-5: #52bad6;
+  --chart-6: #d77aa8;
+  --chart-7: #a4abc0;
+  --chart-8: #a7b4ee;
+}
+
 @layer base {
   * {
-    @apply border-slate-200 dark:border-slate-800;
+    @apply border-line;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ui text-fg antialiased;
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-surface;
+  }
+
+  ::selection {
+    background: rgb(var(--accent) / 0.2);
+  }
+
+  button {
+    @apply cursor-pointer disabled:cursor-not-allowed;
   }
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+@layer components {
+  /* Trim marks just outside the four corners of the sheet. Decorative only. */
+  .crop-marks::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    pointer-events: none;
+    color: rgb(var(--fg-subtle) / 0.75);
+    background:
+      linear-gradient(currentColor, currentColor) 0 14px / 9px 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 14px 0 / 1px 9px no-repeat,
+      linear-gradient(currentColor, currentColor) 100% 14px / 9px 1px no-repeat,
+      linear-gradient(currentColor, currentColor) calc(100% - 14px) 0 / 1px 9px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 calc(100% - 14px) / 9px 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 14px 100% / 1px 9px no-repeat,
+      linear-gradient(currentColor, currentColor) 100% calc(100% - 14px) / 9px 1px no-repeat,
+      linear-gradient(currentColor, currentColor) calc(100% - 14px) 100% / 1px 9px no-repeat;
+  }
+
+  /* Serif figures for headline numbers. */
+  .figure {
+    @apply font-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-optical-sizing: auto;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Scrollbars: thin and quiet */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--fg-subtle) / 0.4) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgb(var(--fg-subtle) / 0.4);
+  border: 3px solid transparent;
+  background-clip: padding-box;
   border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+/* Markdown prose (assistant answers that are not structured reports) */
+.prose {
+  --tw-prose-body: rgb(var(--fg));
+  --tw-prose-headings: rgb(var(--fg));
+  --tw-prose-bold: rgb(var(--fg));
+  --tw-prose-links: rgb(var(--accent));
+  --tw-prose-bullets: rgb(var(--fg-subtle));
+  --tw-prose-counters: rgb(var(--fg-subtle));
+  --tw-prose-hr: rgb(var(--line));
+  --tw-prose-quotes: rgb(var(--fg-muted));
+  --tw-prose-quote-borders: rgb(var(--accent));
+  --tw-prose-code: rgb(var(--fg));
+  --tw-prose-th-borders: rgb(var(--line));
+  --tw-prose-td-borders: rgb(var(--line));
+  max-width: 68ch;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.prose :where(h1, h2, h3, h4) {
+  @apply font-serif font-semibold;
+}
+
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: '';
+}
+
+.prose table {
+  @apply text-meta;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

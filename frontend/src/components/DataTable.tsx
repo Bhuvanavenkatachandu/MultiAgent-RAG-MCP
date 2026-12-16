@@ -1,29 +1,25 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ArrowUpDown,
-  ArrowUp,
-  ArrowDown,
-  Search,
-  Download,
-  Copy,
-  Check,
-  Table as TableIcon,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronLeft, ChevronRight, Copy, Download, Search } from 'lucide-react';
 import { ParsedTableData } from '../utils/reportParser';
+import { parseNumericValue } from '../utils/numbers';
 
 interface DataTableProps {
   data: ParsedTableData;
   title?: string;
 }
 
-function cleanNumericValue(val: any): number | null {
-  if (val === null || val === undefined) return null;
-  const str = String(val).replace(/[$€£₹,]/g, '').replace(/%/g, '').trim();
-  if (str === '' || isNaN(Number(str))) return null;
-  return Number(str);
+function sentenceCase(header: string) {
+  const text = header.replace(/_/g, ' ').trim().toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+const ToolButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = (props) => (
+  <button
+    type="button"
+    {...props}
+    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-meta text-fg-muted hover:bg-surface-2 hover:text-fg"
+  />
+);
 
 export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -33,9 +29,10 @@ export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [copied, setCopied] = useState(false);
 
-  if (!data || !data.headers || data.headers.length === 0) return null;
+  // Keep hooks unconditional: default to empty data before the empty-state guard.
+  const headers = data?.headers ?? [];
+  const rows = data?.rows ?? [];
 
-  // Toggle sorting
   const handleSort = (header: string) => {
     if (sortKey === header) {
       if (sortDir === 'asc') {
@@ -51,24 +48,21 @@ export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
     setCurrentPage(1);
   };
 
-  // Filter rows by search query
   const filteredRows = useMemo(() => {
-    if (!searchQuery.trim()) return data.rows;
+    if (!searchQuery.trim()) return rows;
     const query = searchQuery.toLowerCase();
-    return data.rows.filter((row) =>
-      data.headers.some((h) => String(row[h] ?? '').toLowerCase().includes(query))
+    return rows.filter((row) =>
+      headers.some((h) => String(row[h] ?? '').toLowerCase().includes(query))
     );
-  }, [data.rows, data.headers, searchQuery]);
+  }, [rows, headers, searchQuery]);
 
-  // Sort rows
   const sortedRows = useMemo(() => {
     if (!sortKey) return filteredRows;
     return [...filteredRows].sort((a, b) => {
       const valA = a[sortKey];
       const valB = b[sortKey];
-
-      const numA = cleanNumericValue(valA);
-      const numB = cleanNumericValue(valB);
+      const numA = parseNumericValue(valA);
+      const numB = parseNumericValue(valB);
 
       if (numA !== null && numB !== null) {
         return sortDir === 'asc' ? numA - numB : numB - numA;
@@ -80,7 +74,6 @@ export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
     });
   }, [filteredRows, sortKey, sortDir]);
 
-  // Paginate
   const totalPages = pageSize > 0 ? Math.ceil(sortedRows.length / pageSize) : 1;
   const paginatedRows = useMemo(() => {
     if (pageSize <= 0) return sortedRows;
@@ -88,151 +81,139 @@ export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
     return sortedRows.slice(start, start + pageSize);
   }, [sortedRows, currentPage, pageSize]);
 
-  // Export to CSV
+  // Which columns are numeric decides alignment (numbers right, words left).
+  const numericColumns = useMemo(
+    () =>
+      new Set(
+        headers.filter((h) => rows.length > 0 && rows.every((r) => parseNumericValue(r[h]) !== null))
+      ),
+    [headers, rows]
+  );
+
+  if (headers.length === 0) return null;
+
   const handleExportCSV = () => {
-    const csvHeader = data.headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(',');
+    const csvHeader = headers.map((h) => `"${h.replace(/"/g, '""')}"`).join(',');
     const csvRows = sortedRows.map((row) =>
-      data.headers.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',')
+      headers.map((h) => `"${String(row[h] ?? '').replace(/"/g, '""')}"`).join(',')
     );
-    const csvContent = [csvHeader, ...csvRows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([[csvHeader, ...csvRows].join('\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `data_export_${Date.now()}.csv`);
+    link.setAttribute('download', `autonomiq_export_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
-  // Copy as TSV
   const handleCopy = () => {
-    const tsvHeader = data.headers.join('\t');
-    const tsvRows = sortedRows.map((row) =>
-      data.headers.map((h) => String(row[h] ?? '')).join('\t')
-    );
-    navigator.clipboard.writeText([tsvHeader, ...tsvRows].join('\n'));
+    const tsvHeader = headers.join('\t');
+    const tsvRows = sortedRows.map((row) => headers.map((h) => String(row[h] ?? '')).join('\t'));
+    void navigator.clipboard.writeText([tsvHeader, ...tsvRows].join('\n'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <div className="w-full my-4 overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs transition-all">
-      {/* Table Toolbar */}
-      <div className="p-3 md:p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-            <TableIcon className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="text-xs md:text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {title || 'Structured Data Table'}
-            </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {sortedRows.length} {sortedRows.length === 1 ? 'row' : 'rows'}
-              {searchQuery && ` (filtered from ${data.rows.length})`}
-            </p>
-          </div>
-        </div>
+    <section className="my-6 w-full" aria-label={title || 'Query results'}>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pb-2">
+        <h3 className="font-serif text-xl font-semibold text-fg">
+          {title || 'Results'}{' '}
+          <span className="font-sans text-meta font-normal text-fg-subtle">
+            {sortedRows.length} {sortedRows.length === 1 ? 'row' : 'rows'}
+            {searchQuery && ` of ${rows.length}`}
+          </span>
+        </h3>
 
-        {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Search Box */}
+        <div className="flex flex-wrap items-center gap-1">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Search
+              className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-subtle"
+              aria-hidden="true"
+            />
             <input
-              type="text"
-              placeholder="Search rows..."
+              type="search"
+              aria-label="Filter rows"
+              placeholder="Filter rows"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="pl-8 pr-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800 text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-hidden focus:ring-1 focus:ring-emerald-500 w-28 sm:w-36 transition-all"
+              className="w-32 rounded-md border border-line bg-surface py-1 pl-8 pr-2 text-meta text-fg placeholder:text-fg-subtle focus:border-accent sm:w-40"
             />
           </div>
-
-          {/* Copy Button */}
-          <button
-            onClick={handleCopy}
-            className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-            title="Copy as TSV"
-          >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
-          </button>
-
-          {/* CSV Export */}
-          <button
-            onClick={handleExportCSV}
-            className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
-            title="Download CSV"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">CSV</span>
-          </button>
+          <ToolButton onClick={handleCopy}>
+            {copied ? (
+              <Check className="h-4 w-4 text-ok" aria-hidden="true" />
+            ) : (
+              <Copy className="h-4 w-4" aria-hidden="true" />
+            )}
+            {copied ? 'Copied' : 'Copy'}
+          </ToolButton>
+          <ToolButton onClick={handleExportCSV}>
+            <Download className="h-4 w-4" aria-hidden="true" />
+            CSV
+          </ToolButton>
         </div>
       </div>
 
-      {/* Table Container */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs md:text-sm">
+      <div className="overflow-x-auto border-y border-fg/80">
+        <table className="w-full border-collapse text-left text-meta">
           <thead>
-            <tr className="bg-slate-50/90 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold select-none">
-              {data.headers.map((header, idx) => {
+            <tr className="border-b border-line">
+              {headers.map((header) => {
                 const isSorted = sortKey === header;
+                const isNum = numericColumns.has(header);
                 return (
                   <th
-                    key={idx}
-                    onClick={() => handleSort(header)}
-                    className="px-3.5 py-2.5 whitespace-nowrap cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors group"
+                    key={header}
+                    scope="col"
+                    aria-sort={isSorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
+                    className={`whitespace-nowrap p-0 font-medium text-fg ${isNum ? 'text-right' : ''}`}
                   >
-                    <div className="flex items-center justify-between gap-1.5">
-                      <span className="capitalize">{header.replace(/_/g, ' ')}</span>
-                      <span className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200">
-                        {isSorted ? (
-                          sortDir === 'asc' ? (
-                            <ArrowUp className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                          ) : (
-                            <ArrowDown className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                          )
+                    <button
+                      type="button"
+                      onClick={() => handleSort(header)}
+                      className={`flex w-full items-center gap-1 px-3 py-2 hover:bg-surface-2 ${
+                        isNum ? 'justify-end' : ''
+                      }`}
+                    >
+                      {sentenceCase(header)}
+                      {isSorted &&
+                        (sortDir === 'asc' ? (
+                          <ArrowUp className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         ) : (
-                          <ArrowUpDown className="w-3 h-3 opacity-40 group-hover:opacity-100 transition-opacity" />
-                        )}
-                      </span>
-                    </div>
+                          <ArrowDown className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                        ))}
+                    </button>
                   </th>
                 );
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-sans text-slate-700 dark:text-slate-300">
+          <tbody>
             {paginatedRows.length === 0 ? (
               <tr>
-                <td colSpan={data.headers.length} className="px-4 py-8 text-center text-slate-400 text-xs">
-                  No matching records in table
+                <td colSpan={headers.length} className="px-3 py-6 text-center text-fg-muted">
+                  No rows match “{searchQuery}”. Clear the filter to see all {rows.length}.
                 </td>
               </tr>
             ) : (
               paginatedRows.map((row, rowIdx) => (
-                <tr
-                  key={rowIdx}
-                  className="hover:bg-emerald-500/5 dark:hover:bg-emerald-500/5 transition-colors"
-                >
-                  {data.headers.map((header, colIdx) => {
-                    const val = String(row[header] ?? '');
-                    const isNum = cleanNumericValue(val) !== null;
-                    return (
-                      <td
-                        key={colIdx}
-                        className={`px-3.5 py-2 whitespace-nowrap text-xs ${
-                          isNum ? 'text-right font-mono' : 'text-left'
-                        }`}
-                      >
-                        {val}
-                      </td>
-                    );
-                  })}
+                <tr key={rowIdx} className="border-b border-line/70 last:border-b-0 hover:bg-surface-2">
+                  {headers.map((header) => (
+                    <td
+                      key={header}
+                      className={`whitespace-nowrap px-3 py-2 text-fg ${
+                        numericColumns.has(header) ? 'text-right tabular-nums' : ''
+                      }`}
+                    >
+                      {String(row[header] ?? '')}
+                    </td>
+                  ))}
                 </tr>
               ))
             )}
@@ -240,52 +221,54 @@ export const DataTable: React.FC<DataTableProps> = ({ data, title }) => {
         </table>
       </div>
 
-      {/* Pagination Footer */}
       {sortedRows.length > 5 && (
-        <div className="px-4 py-2.5 bg-slate-50/70 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-          <div className="flex items-center gap-1.5">
-            <span>Show</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-meta text-fg-muted">
+          <label className="flex items-center gap-2">
+            Rows per page
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs"
+              className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-fg"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={-1}>All</option>
             </select>
-            <span>per page</span>
-          </div>
+          </label>
 
           {pageSize > 0 && totalPages > 1 && (
-            <div className="flex items-center gap-2">
-              <span>
+            <div className="flex items-center gap-1">
+              <span className="mr-1">
                 Page {currentPage} of {totalPages}
               </span>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                  className="p-1 rounded-md border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage === totalPages}
-                  className="p-1 rounded-md border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="rounded-md p-1 hover:bg-surface-2 disabled:opacity-40"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="rounded-md p-1 hover:bg-surface-2 disabled:opacity-40"
+                aria-label="Next page"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 };
+
+export default DataTable;

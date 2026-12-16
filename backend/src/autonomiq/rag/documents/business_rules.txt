@@ -1,0 +1,13 @@
+Printing Press Business Rules
+
+1. Every print job belongs to exactly one customer.
+2. A print job may be assigned to one employee and one machine.
+3. Job line items reference an existing service and material.
+4. A job's subtotal is the sum of its line totals.
+5. GST is calculated from each service's gst_percent.
+6. total_amount = subtotal + gst_amount.
+7. Payments are linked to a print job and record the amount, method and status.
+8. A cancelled job may have REFUNDED payments.
+9. Every status change for a job is recorded in job_status_history.
+10. Expenses are operational costs and are not customer revenue.
+11. Reports must use actual database records, never estimated values.

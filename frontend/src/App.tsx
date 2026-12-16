@@ -1,20 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  Menu,
-  Database,
-  BarChart2,
-  FileQuestion,
-  Layers,
-  Sparkles,
-  Loader2,
-} from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowDown, Menu, Plus } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { ChatMessage, Message } from './components/ChatMessage';
 import { ChatInput } from './components/ChatInput';
+import { BrandMark } from './components/BrandMark';
+import { DEFAULT_THEME, ThemeId, getTheme, resolveStoredTheme } from './theme';
 import {
   checkHealth,
   fetchDocuments,
-  sendChatMessage,
   sendChatMessageStream,
   DocumentItem,
   ChatMessageItem,
@@ -22,56 +15,81 @@ import {
 
 const SUGGESTED_QUERIES = [
   {
-    icon: <BarChart2 className="w-3.5 h-3.5 text-emerald-500" />,
-    title: 'Category Revenue',
-    prompt: 'What is the total revenue and order item count for each product category? Display as a comparison table.',
+    title: 'Revenue by service',
+    prompt:
+      'What is the total revenue and job item count for each printing service? Display as a comparison table.',
   },
   {
-    icon: <Layers className="w-3.5 h-3.5 text-blue-500" />,
-    title: 'Order Distribution',
-    prompt: 'What is the distribution of orders by their status (DELIVERED, SHIPPED, PENDING, CANCELLED)? Provide a breakdown table.',
+    title: 'Where jobs stand',
+    prompt:
+      'What is the distribution of print jobs by their status (DELIVERED, READY, PRINTING, DESIGNING, RECEIVED, CANCELLED)? Provide a breakdown table.',
   },
   {
-    icon: <Database className="w-3.5 h-3.5 text-violet-500" />,
-    title: 'Top Customers',
-    prompt: 'Who are the top 5 customers with the highest total spending? Show their names, email, and amount.',
+    title: 'Biggest customers',
+    prompt:
+      'Who are the top 5 customers by total print job value? Show their names and total amount.',
   },
   {
-    icon: <FileQuestion className="w-3.5 h-3.5 text-amber-500" />,
-    title: 'Business Rules',
+    title: 'Business rules',
     prompt: 'What business rules are defined in the knowledge base documents?',
   },
 ];
+
+const DISCONNECT_DISTANCE = 96;
+
+function newId(suffix = '') {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${suffix}`;
+}
+
+function toHistory(messages: Message[]): ChatMessageItem[] {
+  return messages
+    .filter((m) => !m.isError)
+    .map((m) => ({ role: m.role, content: m.content }));
+}
 
 export function App() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [isLoadingDocs, setIsLoadingDocs] = useState(false);
   const [isChatLoading, setIsChatLoading] = useState(false);
+  const [isWaitingForFirstToken, setIsWaitingForFirstToken] = useState(false);
+  const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
   const [streamStatus, setStreamStatus] = useState('');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [backendHealthy, setBackendHealthy] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const [isAtBottom, setIsAtBottom] = useState(true);
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    try {
+      const stored = resolveStoredTheme(localStorage.getItem('theme'));
+      if (stored) return stored;
+    } catch {
+      /* ignore storage access errors */
+    }
+    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'ink' : DEFAULT_THEME;
   });
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const isChatLoadingRef = useRef(false);
+  const assistantIdRef = useRef<string | null>(null);
+  const assistantCreatedRef = useRef(false);
+  const streamBufferRef = useRef('');
+  const flushRafRef = useRef<number | null>(null);
 
-  // Apply dark mode class to html element
+  // Apply and persist the selected theme.
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    const meta = getTheme(theme);
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', meta.dark);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      /* ignore storage access errors */
     }
-  }, [isDarkMode]);
+  }, [theme]);
 
-  // Load backend status and documents on mount
-  useEffect(() => {
-    loadHealthAndDocs();
-  }, []);
-
-  const loadHealthAndDocs = async () => {
+  const loadHealthAndDocs = useCallback(async () => {
     setIsLoadingDocs(true);
     try {
       const health = await checkHealth();
@@ -84,104 +102,228 @@ export function App() {
     } finally {
       setIsLoadingDocs(false);
     }
+  }, []);
+
+  useEffect(() => {
+    void loadHealthAndDocs();
+  }, [loadHealthAndDocs]);
+
+  const flushStreamingContent = useCallback(() => {
+    flushRafRef.current = null;
+    const id = assistantIdRef.current;
+    if (!id) return;
+    const content = streamBufferRef.current;
+    setMessages((prev) => prev.map((msg) => (msg.id === id ? { ...msg, content } : msg)));
+  }, []);
+
+  const scheduleStreamingFlush = useCallback(() => {
+    if (flushRafRef.current != null) return;
+    flushRafRef.current = requestAnimationFrame(flushStreamingContent);
+  }, [flushStreamingContent]);
+
+  const cancelScheduledFlush = useCallback(() => {
+    if (flushRafRef.current != null) {
+      cancelAnimationFrame(flushRafRef.current);
+      flushRafRef.current = null;
+    }
+  }, []);
+
+  // Only auto-scroll when the user is already near the bottom.
+  useEffect(() => {
+    if (!isAtBottom) return;
+    const el = chatContainerRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, isChatLoading, isAtBottom]);
+
+  const handleScroll = () => {
+    const el = chatContainerRef.current;
+    if (!el) return;
+    const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setIsAtBottom(distance < DISCONNECT_DISTANCE);
   };
 
-  // Scroll to bottom on new messages
-  useEffect(() => {
-    if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
-    }
-  }, [messages, isChatLoading]);
+  const scrollToBottom = () => {
+    const el = chatContainerRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    setIsAtBottom(true);
+  };
 
-  const handleSendMessage = async (text: string) => {
-    const userMsgId = String(Date.now());
-    const userMessage: Message = {
-      id: userMsgId,
-      role: 'user',
-      content: text,
-    };
+  const runChat = async (text: string, history: ChatMessageItem[]) => {
+    if (isChatLoadingRef.current) return;
 
-    setMessages((prev) => [...prev, userMessage]);
+    isChatLoadingRef.current = true;
     setIsChatLoading(true);
-    setStreamStatus('Specialist agents analyzing request...');
+    setIsWaitingForFirstToken(true);
+    setStreamingMessageId(null);
+    setStreamStatus('Reading your question…');
 
-    const assistantMsgId = String(Date.now() + 1);
-    let assistantMessageCreated = false;
-    let accumulatedContent = '';
+    const assistantId = newId('-assistant');
+    assistantIdRef.current = assistantId;
+    assistantCreatedRef.current = false;
+    streamBufferRef.current = '';
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     try {
-      // Build history for follow-up support
-      const historyItems: ChatMessageItem[] = messages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
+      await sendChatMessageStream(text, history, {
+        signal: controller.signal,
+        onStatus: (status) => setStreamStatus(status),
+        onToken: (token) => {
+          streamBufferRef.current += token;
 
-      await sendChatMessageStream(
-        text,
-        historyItems,
-        (token) => {
-          accumulatedContent += token;
-          if (!assistantMessageCreated) {
-            assistantMessageCreated = true;
-            setIsChatLoading(false);
+          if (!assistantCreatedRef.current) {
+            assistantCreatedRef.current = true;
+            setIsWaitingForFirstToken(false);
+            setStreamingMessageId(assistantId);
             setMessages((prev) => [
               ...prev,
               {
-                id: assistantMsgId,
+                id: assistantId,
                 role: 'assistant',
-                content: accumulatedContent,
+                content: streamBufferRef.current,
+                createdAt: Date.now(),
               },
             ]);
           } else {
-            setMessages((prev) =>
-              prev.map((msg) =>
-                msg.id === assistantMsgId
-                  ? { ...msg, content: accumulatedContent }
-                  : msg
-              )
-            );
+            scheduleStreamingFlush();
           }
         },
-        (status) => {
-          setStreamStatus(status);
-        }
-      );
+      });
 
-      if (!assistantMessageCreated) {
+      cancelScheduledFlush();
+      if (assistantCreatedRef.current) {
+        flushStreamingContent();
+      } else {
         setMessages((prev) => [
           ...prev,
           {
-            id: assistantMsgId,
+            id: assistantId,
             role: 'assistant',
-            content: accumulatedContent || 'Unable to generate analysis. Please try rephrasing your query.',
+            content:
+              streamBufferRef.current ||
+              'No answer came back. Try rephrasing the question, or name the table or document you mean.',
+            createdAt: Date.now(),
           },
         ]);
       }
     } catch (err: any) {
-      const errorMsg: Message = {
-        id: String(Date.now() + 2),
-        role: 'assistant',
-        content: `Error: ${err.message || 'Unable to communicate with the supervisor agent.'}`,
-        isError: true,
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      cancelScheduledFlush();
+
+      if (err?.name === 'AbortError') {
+        if (!assistantCreatedRef.current) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: assistantId,
+              role: 'assistant',
+              content: 'Generation stopped.',
+              createdAt: Date.now(),
+            },
+          ]);
+        }
+      } else if (!assistantCreatedRef.current) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: assistantId,
+            role: 'assistant',
+            content: `Error: ${err?.message || 'The backend did not respond.'}`,
+            isError: true,
+            createdAt: Date.now(),
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: newId('-error'),
+            role: 'assistant',
+            content: `Error: ${err?.message || 'The answer stopped partway. Ask again to get the full result.'}`,
+            isError: true,
+            createdAt: Date.now(),
+          },
+        ]);
+      }
     } finally {
+      abortControllerRef.current = null;
+      isChatLoadingRef.current = false;
       setIsChatLoading(false);
+      setIsWaitingForFirstToken(false);
+      setStreamingMessageId(null);
       setStreamStatus('');
     }
   };
 
+  const handleSendMessage = (text: string) => {
+    if (isChatLoadingRef.current) return;
+
+    const userMessage: Message = {
+      id: newId('-user'),
+      role: 'user',
+      content: text,
+      createdAt: Date.now(),
+    };
+
+    const history = toHistory(messages);
+    setMessages((prev) => [...prev, userMessage]);
+    setIsAtBottom(true);
+    void runChat(text, history);
+  };
+
+  const handleRegenerate = () => {
+    if (isChatLoadingRef.current) return;
+
+    let lastUserIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'user' && !messages[i].isError) {
+        lastUserIndex = i;
+        break;
+      }
+    }
+    if (lastUserIndex === -1) return;
+
+    const lastUser = messages[lastUserIndex];
+    const history = toHistory(messages.slice(0, lastUserIndex));
+    setMessages(messages.slice(0, lastUserIndex + 1));
+    setIsAtBottom(true);
+    void runChat(lastUser.content, history);
+  };
+
+  const handleStop = () => {
+    abortControllerRef.current?.abort();
+  };
+
   const handleNewChat = () => {
+    abortControllerRef.current?.abort();
+    cancelScheduledFlush();
+    isChatLoadingRef.current = false;
+    assistantCreatedRef.current = false;
+    assistantIdRef.current = null;
+    streamBufferRef.current = '';
     setMessages([]);
+    setStreamStatus('');
+    setIsChatLoading(false);
+    setIsWaitingForFirstToken(false);
+    setStreamingMessageId(null);
+    setIsAtBottom(true);
   };
 
   const handleUploadSuccess = () => {
     loadHealthAndDocs();
   };
 
+  const hasMessages = messages.length > 0;
+
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-white dark:bg-slate-950 font-sans">
-      {/* Sidebar */}
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-canvas font-sans text-fg">
+      <a
+        href="#chat-input"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg"
+      >
+        Skip to the question box
+      </a>
+
       <Sidebar
         documents={documents}
         isLoadingDocs={isLoadingDocs}
@@ -190,95 +332,130 @@ export function App() {
         onUploadSuccess={handleUploadSuccess}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-        isDarkMode={isDarkMode}
-        onToggleTheme={() => setIsDarkMode(!isDarkMode)}
+        theme={theme}
+        onThemeChange={setTheme}
         backendHealthy={backendHealthy}
       />
 
-      {/* Main Area */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {/* Mobile Header Bar */}
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
-              PostgreSQL MCP + RAG
-            </span>
-            <span
-              className={`w-2 h-2 rounded-full ${
-                backendHealthy ? 'bg-emerald-500' : 'bg-amber-500'
-              }`}
-            />
-          </div>
-          <div className="w-5" />
-        </header>
-
-        {/* Chat Messages Container */}
-        <div ref={chatContainerRef} className="flex-1 overflow-y-auto">
-          {messages.length === 0 ? (
-            /* Welcome Area */
-            <div className="min-h-full flex flex-col items-center justify-center p-6 text-center max-w-2xl mx-auto">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 shadow-sm">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white mb-2">
-                PostgreSQL MCP + RAG System
-              </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 max-w-lg leading-relaxed">
-                Ask analytical queries over your live e-commerce database, inspect schemas, or query your uploaded knowledge base documents.
-              </p>
-
-              {/* Suggestion Chips */}
-              <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-                {SUGGESTED_QUERIES.map((item, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleSendMessage(item.prompt)}
-                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 hover:bg-slate-100 dark:bg-slate-900/60 dark:hover:bg-slate-800/80 transition-all text-xs group"
-                  >
-                    <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200 mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      {item.icon}
-                      <span>{item.title}</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">
-                      {item.prompt}
-                    </p>
-                  </button>
-                ))}
-              </div>
+      {/* The sheet: where the work is proofed. Trim marks sit in the margin on wide screens. */}
+      <div className="crop-marks relative flex min-w-0 flex-1 lg:m-6 lg:ml-2">
+        <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-surface lg:border lg:border-line">
+          <header className="flex items-center justify-between border-b border-line px-3 py-2 lg:hidden">
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="rounded-md p-2 text-fg-muted hover:bg-surface-2 hover:text-fg"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex items-center gap-2">
+              <BrandMark size={22} />
+              <span className="font-serif text-lg font-semibold leading-none">AutonomIQ</span>
             </div>
-          ) : (
-            /* Message List */
-            <div className="divide-y divide-transparent">
-              {messages.map((msg) => (
-                <ChatMessage key={msg.id} message={msg} />
-              ))}
+            <button
+              onClick={handleNewChat}
+              className="rounded-md p-2 text-fg-muted hover:bg-surface-2 hover:text-fg"
+              aria-label="New analysis"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+          </header>
 
-              {/* Pending Assistant Response Loader */}
-              {isChatLoading && (
-                <div className="py-6 px-4 md:px-6 bg-slate-100/50 dark:bg-slate-900/40 border-y border-slate-200/60 dark:border-slate-800/60">
-                  <div className="max-w-4xl mx-auto flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-                      <Sparkles className="w-4 h-4" />
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" />
-                      <span>{streamStatus || 'Specialist agents analyzing database & documents...'}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
+          {!backendHealthy && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 border-b border-line border-l-2 border-l-warn bg-surface-2 px-4 py-2 text-meta text-fg sm:px-6"
+            >
+              <span>Can’t reach the backend. Start the API server on port 8001, then retry.</span>
+              <button
+                onClick={loadHealthAndDocs}
+                className="rounded-md px-2 py-1 font-medium text-accent underline underline-offset-2 hover:bg-accent-soft"
+              >
+                Retry
+              </button>
             </div>
           )}
-        </div>
 
-        {/* Input Bar */}
-        <ChatInput onSendMessage={handleSendMessage} isLoading={isChatLoading} />
+          <div
+            ref={chatContainerRef}
+            onScroll={handleScroll}
+            className="flex-1 overflow-y-auto overscroll-contain"
+            aria-live="polite"
+            aria-busy={isChatLoading}
+          >
+            {!hasMessages ? (
+              <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-4 py-10 sm:px-6">
+                <h1 className="max-w-[18ch] font-serif text-4xl font-medium leading-[1.1] tracking-tight text-fg sm:text-5xl">
+                  What do you want to know about the shop?
+                </h1>
+                <p className="mt-4 max-w-[52ch] text-ui text-fg-muted">
+                  Questions are answered from the live PostgreSQL database and the documents in the
+                  sidebar. Ask in plain language; results come back with the table and a chart.
+                </p>
+
+                <ul className="mt-10 border-t border-fg/80">
+                  {SUGGESTED_QUERIES.map((item) => (
+                    <li key={item.title} className="border-b border-line">
+                      <button
+                        onClick={() => handleSendMessage(item.prompt)}
+                        className="group flex w-full items-baseline gap-4 px-1 py-3.5 text-left hover:bg-surface-2 sm:px-3"
+                      >
+                        <span className="w-44 shrink-0 font-serif text-lg font-medium text-fg group-hover:text-accent">
+                          {item.title}
+                        </span>
+                        <span className="min-w-0 flex-1 text-meta text-fg-muted line-clamp-2">
+                          {item.prompt}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="py-4">
+                {messages.map((msg) => (
+                  <ChatMessage
+                    key={msg.id}
+                    message={msg}
+                    isStreaming={msg.id === streamingMessageId}
+                    onRegenerate={msg.role === 'assistant' ? handleRegenerate : undefined}
+                  />
+                ))}
+
+                {isWaitingForFirstToken && (
+                  <div className="px-4 pb-8 pt-2 sm:px-6" role="status">
+                    <div className="mx-auto max-w-3xl border-l border-line pl-5">
+                      <p className="text-meta text-fg-muted">
+                        {streamStatus || 'Checking the database and documents…'}
+                      </p>
+                      <div className="relative mt-3 h-px w-48 overflow-hidden bg-line">
+                        <span className="absolute inset-y-0 left-0 w-1/4 animate-sweep bg-accent" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {!isAtBottom && hasMessages && (
+            <button
+              onClick={scrollToBottom}
+              className="absolute bottom-36 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-md border border-fg-subtle/50 bg-surface px-3 py-1.5 text-meta text-fg hover:bg-surface-2"
+            >
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+              Latest answer
+            </button>
+          )}
+
+          {isChatLoading && !isWaitingForFirstToken && streamStatus && (
+            <p className="border-t border-line px-4 py-1.5 text-meta text-fg-muted sm:px-6">
+              <span className="mx-auto block max-w-3xl">{streamStatus}</span>
+            </p>
+          )}
+
+          <ChatInput onSendMessage={handleSendMessage} onStop={handleStop} isLoading={isChatLoading} />
+        </main>
       </div>
     </div>
   );

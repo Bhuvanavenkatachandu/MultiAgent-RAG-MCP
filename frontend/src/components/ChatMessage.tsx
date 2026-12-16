@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { User, Sparkles, Copy, Check, Terminal } from 'lucide-react';
+import { Copy, Check, RefreshCw } from 'lucide-react';
 import { parseAnalyticalReport } from '../utils/reportParser';
+import { toRupees } from '../utils/numbers';
 import { StructuredReportView } from './StructuredReportView';
 
 export interface Message {
@@ -10,86 +11,109 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   isError?: boolean;
+  createdAt?: number;
 }
 
 interface ChatMessageProps {
   message: Message;
+  onRegenerate?: () => void;
+  isStreaming?: boolean;
 }
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
+function formatTime(ts?: number): string {
+  if (!ts) return '';
+  try {
+    return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+const ActionButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement>> = (props) => (
+  <button
+    type="button"
+    {...props}
+    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-meta text-fg-muted hover:bg-surface-2 hover:text-fg"
+  />
+);
+
+const StreamingCaret: React.FC = () => (
+  <span
+    className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.15em] animate-caret-blink bg-accent"
+    aria-hidden="true"
+  />
+);
+
+export const ChatMessage: React.FC<ChatMessageProps> = ({ message, onRegenerate, isStreaming }) => {
   const isUser = message.role === 'user';
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const [copiedResponse, setCopiedResponse] = useState(false);
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
+  const handleCopyCode = useCallback((code: string) => {
+    void navigator.clipboard.writeText(code);
     setCopiedCode(code);
-    setTimeout(() => setCopiedCode(null), 2000);
-  };
+    window.setTimeout(() => setCopiedCode(null), 2000);
+  }, []);
 
-  // Inspect message content for structured analytical report
-  const report = !isUser && !message.isError ? parseAnalyticalReport(message.content) : null;
+  const handleCopyResponse = useCallback(() => {
+    void navigator.clipboard.writeText(message.content);
+    setCopiedResponse(true);
+    window.setTimeout(() => setCopiedResponse(false), 2000);
+  }, [message.content]);
+
+  // Parse the structured report once per content change instead of every render.
+  const displayContent = useMemo(() => toRupees(message.content), [message.content]);
+  const report = useMemo(
+    () => (!isUser && !message.isError ? parseAnalyticalReport(displayContent) : null),
+    [isUser, message.isError, displayContent]
+  );
+
+  const time = formatTime(message.createdAt);
+
+  // The question is the heading of its exchange; the answer sits under it.
+  if (isUser) {
+    return (
+      <div className="border-t border-line px-4 pb-3 pt-8 first:border-t-0 first:pt-2 sm:px-6">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="whitespace-pre-wrap break-words font-serif text-[1.65rem] font-medium leading-snug tracking-tight text-fg">
+            {message.content}
+          </h2>
+          {time && <p className="mt-1 text-meta text-fg-subtle">Asked at {time}</p>}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div
-      className={`py-6 px-4 md:px-6 transition-colors ${
-        isUser
-          ? 'bg-transparent'
-          : 'bg-slate-100/50 dark:bg-slate-900/40 border-y border-slate-200/60 dark:border-slate-800/60'
-      }`}
-    >
-      <div className="max-w-4xl mx-auto flex gap-4 md:gap-5">
-        {/* Avatar */}
-        <div
-          className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center text-sm shadow-xs ${
-            isUser
-              ? 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-              : message.isError
-              ? 'bg-rose-100 dark:bg-rose-950/80 text-rose-600 dark:text-rose-400'
-              : 'bg-emerald-600 text-white shadow-emerald-500/20'
-          }`}
-        >
-          {isUser ? (
-            <User className="w-4 h-4" />
-          ) : message.isError ? (
-            <Terminal className="w-4 h-4" />
-          ) : (
-            <Sparkles className="w-4 h-4" />
-          )}
-        </div>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-hidden space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-              {isUser ? 'You' : 'PostgreSQL MCP Assistant'}
-            </span>
-            {message.isError && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 font-medium">
-                Error
-              </span>
-            )}
-          </div>
-
-          {/* User message rendering */}
-          {isUser ? (
-            <p className="text-sm md:text-base text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">
-              {message.content}
-            </p>
-          ) : message.isError ? (
-            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-sm">
-              {message.content}
+    <div className="px-4 pb-8 pt-2 sm:px-6">
+      <div className="mx-auto max-w-3xl">
+        <div className="min-w-0 space-y-3 border-l border-line pl-5">
+          {message.isError ? (
+            <div role="alert" className="border-l-2 border-danger bg-danger-soft px-4 py-3">
+              <p className="font-medium text-danger">The request failed</p>
+              <p className="mt-1 text-meta text-fg">{message.content.replace(/^Error:\s*/, '')}</p>
+              <p className="mt-1 text-meta text-fg-muted">
+                Check that the backend is running, then ask again.
+              </p>
             </div>
           ) : report && report.isStructuredReport ? (
-            /* Structured Business Intelligence Report */
-            <StructuredReportView report={report} />
+            <div>
+              <StructuredReportView report={report} />
+              {isStreaming && <StreamingCaret />}
+            </div>
           ) : (
-            /* Standard Markdown rendering */
-            <div className="prose dark:prose-invert prose-sm md:prose-base max-w-none text-slate-800 dark:text-slate-200 leading-relaxed">
+            <div className="prose max-w-none leading-relaxed">
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  // Code block with copy button
-                  code({ node, className, children, ...props }: any) {
+                  a({ children, ...props }: any) {
+                    return (
+                      <a {...props} target="_blank" rel="noopener noreferrer" className="font-medium">
+                        {children}
+                      </a>
+                    );
+                  },
+                  code({ className, children, ...props }: any) {
                     const match = /language-(\w+)/.exec(className || '');
                     const codeString = String(children).replace(/\n$/, '');
                     const isInline = !match && !String(children).includes('\n');
@@ -97,7 +121,7 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                     if (isInline) {
                       return (
                         <code
-                          className="px-1.5 py-0.5 rounded-md bg-slate-200/70 dark:bg-slate-800 font-mono text-xs text-emerald-600 dark:text-emerald-400"
+                          className="rounded-sm bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-fg"
                           {...props}
                         >
                           {children}
@@ -106,27 +130,23 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                     }
 
                     return (
-                      <div className="relative my-3 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 font-mono text-xs">
-                        <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950/70 border-b border-slate-800 text-[11px] text-slate-400">
-                          <span>{match ? match[1] : 'code'}</span>
+                      <div className="not-prose my-4 border border-line bg-surface-2">
+                        <div className="flex items-center justify-between border-b border-line px-3 py-1.5 text-meta text-fg-muted">
+                          <span>{match ? match[1] : 'Code'}</span>
                           <button
+                            type="button"
                             onClick={() => handleCopyCode(codeString)}
-                            className="flex items-center gap-1 hover:text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 hover:text-fg"
                           >
                             {copiedCode === codeString ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span>Copied</span>
-                              </>
+                              <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
                             ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span>Copy</span>
-                              </>
+                              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                             )}
+                            {copiedCode === codeString ? 'Copied' : 'Copy'}
                           </button>
                         </div>
-                        <pre className="p-3.5 overflow-x-auto">
+                        <pre className="overflow-x-auto p-3 font-mono text-[13px] leading-relaxed text-fg">
                           <code>{codeString}</code>
                         </pre>
                       </div>
@@ -134,8 +154,28 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
                   },
                 }}
               >
-                {message.content}
+                {displayContent}
               </ReactMarkdown>
+              {isStreaming && <StreamingCaret />}
+            </div>
+          )}
+
+          {!message.isError && message.content.trim().length > 0 && !isStreaming && (
+            <div className="-ml-2 flex items-center gap-1 pt-1">
+              <ActionButton onClick={handleCopyResponse}>
+                {copiedResponse ? (
+                  <Check className="h-4 w-4 text-ok" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+                {copiedResponse ? 'Copied' : 'Copy answer'}
+              </ActionButton>
+              {onRegenerate && (
+                <ActionButton onClick={onRegenerate}>
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  Ask again
+                </ActionButton>
+              )}
             </div>
           )}
         </div>
@@ -143,3 +183,5 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({ message }) => {
     </div>
   );
 };
+
+export default ChatMessage;

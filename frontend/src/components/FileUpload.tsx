@@ -1,135 +1,105 @@
 import React, { useState, useRef } from 'react';
-import { UploadCloud, FileText, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Upload, Loader2 } from 'lucide-react';
 import { uploadDocument } from '../services/api';
 
 interface FileUploadProps {
   onUploadSuccess: (filename: string) => void;
 }
 
+const VALID_EXTENSIONS = ['.pdf', '.docx', '.txt', '.md'];
+
 export const FileUpload: React.FC<FileUploadProps> = ({ onUploadSuccess }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileProcess = async (file: File) => {
     const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
-    const validExtensions = ['.pdf', '.docx', '.txt', '.md'];
 
-    if (!validExtensions.includes(ext)) {
-      setStatusMessage({
-        type: 'error',
-        text: `Only PDF, DOCX, TXT, or MD files are supported.`,
-      });
+    if (!VALID_EXTENSIONS.includes(ext)) {
+      setStatus({ type: 'error', text: 'Use a PDF, DOCX, TXT or MD file.' });
       return;
     }
 
     setIsUploading(true);
-    setStatusMessage(null);
+    setStatus(null);
 
     try {
       const res = await uploadDocument(file);
-      setStatusMessage({
-        type: 'success',
-        text: res.message || `${file.name} indexed successfully.`,
-      });
+      setStatus({ type: 'success', text: res.message || `${file.name} is indexed.` });
       onUploadSuccess(file.name);
     } catch (err: any) {
-      setStatusMessage({
+      setStatus({
         type: 'error',
-        text: err.message || 'Upload failed.',
+        text: err.message || 'Upload failed. Check the file and try again.',
       });
     } finally {
       setIsUploading(false);
-      // Clear file input
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileProcess(e.dataTransfer.files[0]);
-    }
+    const file = e.dataTransfer.files?.[0];
+    if (file && !isUploading) void handleFileProcess(file);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFileProcess(e.target.files[0]);
-    }
+    const file = e.target.files?.[0];
+    if (file) void handleFileProcess(file);
   };
 
   return (
-    <div className="w-full">
-      <div
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
+    <div>
+      <input
+        ref={fileInputRef}
+        id="document-upload"
+        type="file"
+        accept={VALID_EXTENSIONS.join(',')}
+        className="peer sr-only"
+        onChange={handleFileChange}
+        disabled={isUploading}
+      />
+      <label
+        htmlFor="document-upload"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragging(true);
+        }}
+        onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
-        className={`group relative flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 ${
+        className={`flex cursor-pointer items-start gap-2.5 rounded-md border border-dashed px-3 py-2.5 text-meta peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${
           isDragging
-            ? 'border-emerald-500 bg-emerald-500/10'
-            : 'border-slate-300 dark:border-slate-700/80 hover:border-emerald-500/80 bg-slate-50/50 dark:bg-slate-900/50 hover:bg-emerald-50/20 dark:hover:bg-emerald-950/20'
-        }`}
+            ? 'border-accent bg-accent-soft text-accent'
+            : 'border-fg-subtle/60 text-fg-muted hover:border-accent hover:text-accent'
+        } ${isUploading ? 'pointer-events-none opacity-70' : ''}`}
       >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".pdf,.docx,.txt,.md"
-          className="hidden"
-          onChange={handleFileChange}
-          disabled={isUploading}
-        />
+        {isUploading ? (
+          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
+        ) : (
+          <Upload className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        )}
+        <span>
+          <span className="block font-medium">{isUploading ? 'Indexing document…' : 'Add a document'}</span>
+          <span className="block text-fg-subtle">Drop a PDF, DOCX, TXT or MD file</span>
+        </span>
+      </label>
 
-        <div className="flex flex-col items-center text-center gap-1.5">
-          <div className="w-9 h-9 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center group-hover:scale-105 transition-transform">
-            {isUploading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <UploadCloud className="w-5 h-5" />
-            )}
-          </div>
-          <div>
-            <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              {isUploading ? 'Uploading & Indexing...' : 'Upload PDF or DOCX'}
-            </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Drag & drop or <span className="text-emerald-600 dark:text-emerald-400 font-medium underline">browse</span>
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Upload Feedback Badge */}
-      {statusMessage && (
-        <div
-          className={`mt-2.5 p-2 rounded-lg text-xs flex items-start gap-2 border animate-in fade-in duration-200 ${
-            statusMessage.type === 'success'
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300'
+      {status && (
+        <p
+          role="status"
+          className={`mt-2 border-l-2 py-0.5 pl-2.5 text-meta ${
+            status.type === 'success' ? 'border-ok text-ok' : 'border-danger text-danger'
           }`}
         >
-          {statusMessage.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500 mt-0.5" />
-          ) : (
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5" />
-          )}
-          <span className="flex-1 break-words">{statusMessage.text}</span>
-        </div>
+          {status.text}
+        </p>
       )}
     </div>
   );
 };
+
+export default FileUpload;

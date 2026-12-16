@@ -120,6 +120,10 @@ Uploading a document rebuilds the FAISS index and supervisor in a worker thread,
 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | — | Optional fallback LLM key |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Fallback model |
 | `GEMINI_MAX_TOKENS` | `GROQ_MAX_TOKENS` | Fallback max output tokens |
+| `OPENROUTER_API_KEY` | — | Optional OpenRouter key |
+| `OPENROUTER_FALLBACK_MODEL` | — | OpenRouter model used as fallback behind Groq (replaces Gemini) |
+| `OPENROUTER_MODEL` | — | Makes OpenRouter the primary model (with the fallback model above, if set) |
+| `EVAL_JUDGE_PROVIDER` / `EVAL_JUDGE_MODEL` | `groq` / `GROQ_MODEL` | LLM-as-judge for `eval/run_eval.py --judge`, routed through LiteLLM |
 | `DATABASE_URL` | — | PostgreSQL connection string (required) |
 | `PG_ALLOW_WRITE` | `false` | Forwarded to the MCP server; keep `false` |
 | `HF_TOKEN` | — | Hugging Face Hub auth for model downloads |

@@ -5,7 +5,9 @@ from autonomiq import llm as llm_mod
 from autonomiq.llm import extract_text_content, get_configured_llm, get_fast_llm
 
 ENV_KEYS = ["GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "GROQ_MODEL", "GEMINI_MODEL",
-            "GROQ_REASONING_EFFORT", "GROQ_FAST_MODEL", "LLM_TIMEOUT", "LLM_NUM_RETRIES"]
+            "GROQ_REASONING_EFFORT", "GROQ_FAST_MODEL", "LLM_TIMEOUT", "LLM_NUM_RETRIES",
+            "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "OPENROUTER_FALLBACK_MODEL", "OPENROUTER_MAX_TOKENS",
+            "EVAL_JUDGE_PROVIDER", "EVAL_JUDGE_MODEL", "EVAL_JUDGE_MAX_TOKENS"]
 
 
 @pytest.fixture(autouse=True)

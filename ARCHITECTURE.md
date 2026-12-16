@@ -151,6 +151,8 @@ All models go through a **LiteLLM `Router`** (wrapped as a LangChain chat model 
 
 Two Groq models are built: the **primary** (`GROQ_MODEL`, default `openai/gpt-oss-120b`) drives routing and final synthesis, while a **fast** model (`GROQ_FAST_MODEL`, default `openai/gpt-oss-20b`) generates the short intermediate SQL. Both use `GROQ_REASONING_EFFORT` (defaults to `low` for gpt-oss models) and `GROQ_TEMPERATURE` (default `0`) for fast, deterministic output; `reasoning_effort` is only sent when set so non-reasoning models are unaffected.
 
+Provider settings (model prefix, key variable, defaults) live in one function, `_provider_params()`, shared by the production router, the fast model and the evaluation judge (`get_judge_llm()`). A `UsageTracker` LiteLLM callback records calls, tokens and `response_cost` per model (`get_usage_summary()`). Embeddings remain local FastEmbed, so there is no provider API to route.
+
 `extract_text_content()` still normalises message content (plain strings vs. content-block lists) for the streaming code and the guardrails.
 
 ### `cache.py`

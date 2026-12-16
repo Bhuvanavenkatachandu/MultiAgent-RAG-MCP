@@ -94,7 +94,7 @@ def git_info() -> Dict[str, Any]:
 def dependency_versions() -> Dict[str, str]:
     out = {}
     for name in ["langchain-core", "langchain-community", "langchain-text-splitters", "faiss-cpu",
-                 "fastembed", "numpy", "ragas", "langchain-groq", "langchain-google-genai"]:
+                 "fastembed", "numpy", "ragas", "litellm", "langchain-litellm"]:
         try:
             out[name] = metadata.version(name)
         except metadata.PackageNotFoundError:
@@ -253,7 +253,6 @@ def evaluate_retrieval(retriever, questions, span_index, strategies, k, repeats)
             lat_total, lat_rr = [], []
             docs = []
             for _ in range(repeats):
-                t0 = time.perf_counter()
                 docs, ret_ms, rr_ms = run_strategy(retriever, strategy, q["question"], k)
                 lat_total.append(ret_ms + rr_ms)
                 lat_rr.append(rr_ms)
@@ -350,16 +349,10 @@ async def generate_answers(retriever_mod, retriever, questions, strategy, gen_k,
 
 
 def build_judge_llm(provider: Optional[str], model: Optional[str]):
-    from autonomiq.llm import _build_groq
+    """Judge model routed through the project's LiteLLM layer (no direct provider SDKs)."""
+    from autonomiq.llm import get_judge_llm
 
-    provider = provider or os.getenv("EVAL_JUDGE_PROVIDER") or ("groq" if os.getenv("GROQ_API_KEY") else "gemini")
-    if provider == "groq":
-        model = model or os.getenv("EVAL_JUDGE_MODEL") or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
-        return _build_groq(model, int(os.getenv("EVAL_JUDGE_MAX_TOKENS", "4096"))), provider, model
-    from langchain_google_genai import ChatGoogleGenerativeAI
-    model = model or os.getenv("EVAL_JUDGE_MODEL") or os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-    key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    return ChatGoogleGenerativeAI(model=model, google_api_key=key, max_output_tokens=4096), provider, model
+    return get_judge_llm(provider, model)
 
 
 def run_ragas(rows, questions_by_id, judge_provider, judge_model, price_in, price_out):
@@ -405,6 +398,9 @@ def run_ragas(rows, questions_by_id, judge_provider, judge_model, price_in, pric
     metrics = [LLMContextPrecisionWithReference(llm=ragas_llm), LLMContextRecall(llm=ragas_llm),
                Faithfulness(llm=ragas_llm), ResponseRelevancy(llm=ragas_llm, embeddings=ragas_emb, strictness=1),  # strictness=1: Groq rejects n>1
                AnswerCorrectness(llm=ragas_llm, embeddings=ragas_emb)]
+    from autonomiq.llm import get_usage_summary, usage_tracker
+
+    usage_tracker.reset()  # LiteLLM-measured usage/cost for the judge calls only
     t0 = time.perf_counter()
     with get_usage_metadata_callback() as cb:
         result = evaluate(dataset, metrics=metrics, show_progress=False, raise_exceptions=False,
@@ -426,6 +422,7 @@ def run_ragas(rows, questions_by_id, judge_provider, judge_model, price_in, pric
         "status": "ok", "judge_provider": provider, "judge_model": model, "judge_seconds": judge_secs,
         "judge_token_usage": usage or "unavailable (provider returned no usage metadata)",
         "judge_tokens": {"input": in_tok, "output": out_tok},
+        "judge_litellm_usage": get_usage_summary(),  # tokens and response_cost as measured by LiteLLM
         "judge_cost_usd": cost if cost is not None else "unavailable (pass --price-in/--price-out per 1M tokens)",
         "means": {c: mean(list(v[c] for v in per_question.values())) for c in score_cols},
         "n_scored_per_metric": {c: sum(1 for v in per_question.values() if v[c] is not None) for c in score_cols},

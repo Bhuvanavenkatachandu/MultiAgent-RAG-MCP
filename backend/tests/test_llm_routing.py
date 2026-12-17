@@ -1,4 +1,4 @@
-"""Offline tests for provider routing, fallback, streaming, cancellation and usage tracking.
+"""Offline tests for the eval-only LiteLLM layer: judge, fallback, streaming, cancellation, usage.
 
 Uses LiteLLM's ``mock_response`` so the real Router code path runs without network access.
 """
@@ -6,12 +6,10 @@ import asyncio
 
 import pytest
 
-from autonomiq import llm as llm_mod
-from autonomiq.llm import (
+from autonomiq import eval_llm as llm_mod
+from autonomiq.eval_llm import (
     _build_llm,
     _provider_params,
-    get_configured_llm,
-    get_fast_llm,
     get_judge_llm,
     get_usage_summary,
     usage_tracker,
@@ -35,44 +33,6 @@ def deployments(model):
 
 
 # ---- provider routing -------------------------------------------------------------------------
-
-def test_openrouter_primary_and_fallback_take_precedence(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "g")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "o")
-    monkeypatch.setenv("OPENROUTER_MODEL", "meta/primary:free")
-    monkeypatch.setenv("OPENROUTER_FALLBACK_MODEL", "google/backup:free")
-    d = deployments(get_configured_llm())
-    assert d["primary"]["model"] == "openrouter/meta/primary:free"
-    assert d["fallback"]["model"] == "openrouter/google/backup:free"
-    assert d["primary"]["api_key"] == "o"
-
-
-def test_openrouter_fallback_replaces_gemini_behind_groq(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "g")
-    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-20b")
-    monkeypatch.setenv("GEMINI_API_KEY", "m")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "o")
-    monkeypatch.setenv("OPENROUTER_FALLBACK_MODEL", "google/backup:free")
-    d = deployments(get_configured_llm())
-    assert d["primary"]["model"] == "groq/openai/gpt-oss-20b"
-    assert d["fallback"]["model"] == "openrouter/google/backup:free"
-
-
-def test_openrouter_key_alone_does_not_hijack_groq_gemini_routing(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "g")
-    monkeypatch.setenv("GEMINI_API_KEY", "m")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "o")  # no OPENROUTER_MODEL / FALLBACK model
-    d = deployments(get_configured_llm())
-    assert d["primary"]["model"].startswith("groq/")
-    assert d["fallback"]["model"].startswith("gemini/")
-
-
-def test_fast_llm_is_skipped_when_openrouter_is_primary(monkeypatch):
-    monkeypatch.setenv("GROQ_API_KEY", "g")
-    monkeypatch.setenv("OPENROUTER_API_KEY", "o")
-    monkeypatch.setenv("OPENROUTER_MODEL", "meta/primary:free")
-    assert get_fast_llm() is None
-
 
 def test_gpt_oss_gets_low_reasoning_effort_other_models_do_not(monkeypatch):
     assert _provider_params("groq", "openai/gpt-oss-20b", 10)["reasoning_effort"] == "low"

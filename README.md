@@ -129,9 +129,9 @@ The supervisor decides whether to use the database, the document knowledge base,
 | Language | Python 3.14 (see `backend/.python-version`) |
 | Web framework | FastAPI + Uvicorn |
 | Agent orchestration | LangChain + LangGraph (`create_react_agent`) |
-| LLM gateway | LiteLLM Router (`litellm` + `langchain-litellm`) — retries, timeouts, fallback |
+| LLM clients | `langchain-groq` (+ `langchain-openai` for Gemini/OpenRouter) — retries, timeouts, `with_fallbacks`. LiteLLM is eval-only: it costs ~300 MB RAM, too much for Render's 512 MB free plan |
 | Primary LLM | Groq — `openai/gpt-oss-120b` for reasoning, `openai/gpt-oss-20b` for SQL |
-| Fallback LLM | Google Gemini — automatic failover via the LiteLLM Router |
+| Fallback LLM | Google Gemini — automatic failover via LangChain `with_fallbacks` |
 | Database access | `mcp-postgres-server` over **MCP** via `langchain-mcp-adapters` |
 | Embeddings | FastEmbed (`sentence-transformers/all-MiniLM-L6-v2`) |
 | Vector search | FAISS (`faiss-cpu`) |
@@ -278,7 +278,7 @@ The single biggest structural win was **reusing connections instead of rebuildin
 
 - **MCP persistent session (Python ↔ Node).** `mcp/postgres_client.py` opens one `npx -y mcp-postgres-server` process at startup over stdio and keeps it alive for the whole app lifespan (`open_postgres_session`). Previously every request started a Node process and repeated the MCP handshake; now that cost is paid **once at boot**. This is the app's equivalent of a connection pool — a long-lived transport reused by every query. `MCP_STARTUP_TIMEOUT` (default 60 s) protects against a hung handshake blocking startup.
 - **One Redis client (singleton).** `cache_manager` connects once (with 3 s socket timeouts) and is shared process-wide, so cache hits are sub-millisecond and don't reconnect per request.
-- **Reused LLM clients.** The LiteLLM Router is instantiated once at startup (primary + fast), keeping the underlying HTTP connection alive instead of rebuilding it each turn.
+- **Reused LLM clients.** The LangChain chat clients are instantiated once at startup (primary + fast), keeping the underlying HTTP connection alive instead of rebuilding it each turn.
 - **Startup warm-ups.** The lifespan fires a tiny LLM call to warm DNS/TLS, and invokes the schema tool once to populate the live schema summary before real traffic arrives.
 - **FastEmbed embeddings are cached** (24 h), so repeated/similar queries skip CPU inference.
 - **SSE keeps one HTTP response open** and pushes frames as they're produced, avoiding polling and request churn.

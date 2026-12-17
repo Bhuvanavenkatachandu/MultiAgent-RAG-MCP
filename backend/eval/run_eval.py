@@ -350,7 +350,7 @@ async def generate_answers(retriever_mod, retriever, questions, strategy, gen_k,
 
 def build_judge_llm(provider: Optional[str], model: Optional[str]):
     """Judge model routed through the project's LiteLLM layer (no direct provider SDKs)."""
-    from autonomiq.llm import get_judge_llm
+    from autonomiq.eval_llm import get_judge_llm
 
     return get_judge_llm(provider, model)
 
@@ -398,7 +398,7 @@ def run_ragas(rows, questions_by_id, judge_provider, judge_model, price_in, pric
     metrics = [LLMContextPrecisionWithReference(llm=ragas_llm), LLMContextRecall(llm=ragas_llm),
                Faithfulness(llm=ragas_llm), ResponseRelevancy(llm=ragas_llm, embeddings=ragas_emb, strictness=1),  # strictness=1: Groq rejects n>1
                AnswerCorrectness(llm=ragas_llm, embeddings=ragas_emb)]
-    from autonomiq.llm import get_usage_summary, usage_tracker
+    from autonomiq.eval_llm import get_usage_summary, usage_tracker
 
     usage_tracker.reset()  # LiteLLM-measured usage/cost for the judge calls only
     t0 = time.perf_counter()

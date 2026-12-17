@@ -1,6 +1,8 @@
 
 import asyncio
 import os
+import shutil
+from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, List, Tuple
 from dotenv import load_dotenv
@@ -10,6 +12,24 @@ from langchain_mcp_adapters.tools import load_mcp_tools
 
 
 load_dotenv()
+
+
+def _mcp_server_command() -> tuple[str, list[str]]:
+    """Prefer a pre-installed mcp-postgres-server (no network at boot).
+
+    Install at build time with `npm install --prefix backend mcp-postgres-server`;
+    otherwise fall back to `npx -y`, which downloads the package on every cold start.
+    """
+    backend_root = Path(__file__).resolve().parents[3]
+    candidates = [
+        os.getenv("MCP_POSTGRES_BIN"),
+        str(backend_root / "node_modules" / ".bin" / "mcp-postgres-server"),
+        shutil.which("mcp-postgres-server"),
+    ]
+    for c in candidates:
+        if c and Path(c).exists():
+            return c, []
+    return "npx", ["-y", "mcp-postgres-server"]
 
 
 def create_mcp_client() -> MultiServerMCPClient:
@@ -28,14 +48,13 @@ def create_mcp_client() -> MultiServerMCPClient:
     clean_env["DATABASE_URL"] = database_url
     clean_env["PG_ALLOW_WRITE"] = os.getenv("PG_ALLOW_WRITE", "false")
 
+    command, args = _mcp_server_command()
+    print(f"PostgreSQL MCP command: {command} {' '.join(args)}", flush=True)
     client = MultiServerMCPClient(
         {
             "postgres": {
-                "command": "npx",
-                "args": [
-                    "-y",
-                    "mcp-postgres-server"
-                ],
+                "command": command,
+                "args": args,
                 "transport": "stdio",
                 "env": clean_env
             }

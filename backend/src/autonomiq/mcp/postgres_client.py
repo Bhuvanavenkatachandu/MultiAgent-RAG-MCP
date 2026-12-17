@@ -17,16 +17,22 @@ load_dotenv()
 def _mcp_server_command() -> tuple[str, list[str]]:
     """Prefer a pre-installed mcp-postgres-server (no network at boot).
 
-    Install at build time with `npm install --prefix backend mcp-postgres-server`;
+    Install at build time with `npm install --no-save mcp-postgres-server` in backend/;
     otherwise fall back to `npx -y`, which downloads the package on every cold start.
+    The package's bin is named `mcp-postgres` and its entrypoint is build/index.js.
     """
     backend_root = Path(__file__).resolve().parents[3]
-    candidates = [
-        os.getenv("MCP_POSTGRES_BIN"),
-        str(backend_root / "node_modules" / ".bin" / "mcp-postgres-server"),
-        shutil.which("mcp-postgres-server"),
-    ]
-    for c in candidates:
+    override = os.getenv("MCP_POSTGRES_BIN")
+    if override and Path(override).exists():
+        return override, []
+    entry = backend_root / "node_modules" / "mcp-postgres-server" / "build" / "index.js"
+    node = shutil.which("node")
+    if node and entry.exists():
+        return node, [str(entry)]
+    for c in (
+        str(backend_root / "node_modules" / ".bin" / "mcp-postgres"),
+        shutil.which("mcp-postgres"),
+    ):
         if c and Path(c).exists():
             return c, []
     return "npx", ["-y", "mcp-postgres-server"]
